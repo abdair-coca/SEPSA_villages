@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import json
 import re
-import subprocess
 import sys
 import uuid
 import zipfile
@@ -23,6 +22,7 @@ REQUIRED_HEADERS = {
 }
 OPTIONAL_VALUE_HEADERS = {"LATITUD", "LONGITUD", "TELEFONO / CELULAR", "OBSERVACIONES", "UBICACION"}
 REQUIRED_VALUE_HEADERS = REQUIRED_HEADERS - OPTIONAL_VALUE_HEADERS
+SQL_DIR = Path(__file__).resolve().parents[1] / "sql"
 
 
 def cell_value(cell: ElementTree.Element, shared_strings: list[str]) -> str:
@@ -71,13 +71,27 @@ def clean(value: str) -> str:
 
 def decimal_value(value: str) -> Decimal:
     text = clean(value).replace(" ", "")
-    if "," in text and "." in text:
+    sign = "-" if text.startswith("-") else ""
+    text = text.removeprefix("-")
+    if re.fullmatch(r"\d{1,3}(\.\d{3})+,\d{1,2}", text):
+        # 1.250,50: punto para miles, coma decimal
+        text = text.replace(".", "").replace(",", ".")
+    elif re.fullmatch(r"\d{1,3}(,\d{3})+\.\d{1,2}", text):
+        # 1,250.50: coma para miles, punto decimal
         text = text.replace(",", "")
-    elif "," in text:
-        parts = text.split(",")
-        text = "".join(parts) if len(parts[-1]) == 3 else ".".join(parts)
+    elif re.fullmatch(r"\d{1,3}(\.\d{3}){2,}|\d{1,3}(,\d{3}){2,}", text):
+        # 1.250.000 o 1,250,000: solo miles
+        text = re.sub(r"[.,]", "", text)
+    elif re.fullmatch(r"\d+[.,]\d{3}", text):
+        # 1.250 o 1,250 puede ser miles o decimal: no se adivina
+        raise ValueError(f"Ambiguous monetary value: {value}. Validate its format with SEPSA.")
+    elif re.fullmatch(r"\d+[.,]\d{1,2}", text):
+        # 1250,50 o 1250.50
+        text = text.replace(",", ".")
+    elif not re.fullmatch(r"\d+", text):
+        raise ValueError(f"Invalid monetary value: {value}")
     try:
-        return Decimal(text)
+        return Decimal(sign + text)
     except InvalidOperation as error:
         raise ValueError(f"Invalid monetary value: {value}") from error
 
@@ -374,11 +388,6 @@ def main() -> int:
     if not path.is_file():
         print(f"Excel file not found: {path}", file=sys.stderr)
         return 2
-    database_url = __import__("os").environ.get("DATABASE_URL", "").strip()
-    if not database_url and not dry_run:
-        print("DATABASE_URL is required; no database write was attempted.", file=sys.stderr)
-        return 2
-
     rows = load_rows(path)
     if not rows:
         print("Excel contains no rows.", file=sys.stderr)
@@ -396,31 +405,20 @@ def main() -> int:
         raise ValueError("Excel contains duplicate CODIGO values.")
 
     eligible_count = sum(cut_order_eligible(row) for row in mapped)
+    print(f"Validated {len(mapped)} debtor rows from {path.name}.")
+    print(f"Eligible cut orders (debt_cents > 0 and months_pending >= 3): {eligible_count}.")
+    print(f"Rows without an eligible cut order: {len(mapped) - eligible_count}.")
+    print(f"Dataset: {dataset}.")
     if dry_run:
-        print(f"Validated {len(mapped)} debtor rows from {path.name}.")
-        print(f"Eligible cut orders (debt_cents > 0 and months_pending >= 3): {eligible_count}.")
-        print(f"Rows without an eligible cut order: {len(mapped) - eligible_count}.")
-        print(f"Dataset: {dataset}.")
         return 0
 
-    subprocess.run(
-        ["psql", "--dbname", database_url, "--set", "ON_ERROR_STOP=1", "--quiet"],
-        input=make_sql(mapped, replace_pilot, str(assign_technician) if assign_technician else None),
-        text=True,
-        encoding="utf-8",
-        check=True,
-    )
-    localities = {str(row["locality"]) for row in mapped}
-    routes = {str(row["route"]) for row in mapped}
-    statuses = {str(row["supply_status"]) for row in mapped}
-    print(f"Imported {len(mapped)} debtor rows transactionally.")
-    print(f"Distinct areas: {len({str(row['area']) for row in mapped})}; localities: {len(localities)}; routes: {len(routes)}; statuses: {len(statuses)}.")
-    if replace_pilot:
-        print("Replaced previous PILOT_PROVISIONAL field-test data; users were preserved.")
-    if assign_technician:
-        print(f"Created {eligible_count} CUT orders and assigned all to {assign_technician}.")
-    else:
-        print("Existing debtor/account/supply identifiers were preserved; no orders or audit rows were deleted.")
+    output = SQL_DIR / f"carga-{path.stem}.sql"
+    if output.exists():
+        print(f"{output} already exists; move or delete it before generating again.", file=sys.stderr)
+        return 2
+    output.write_text(make_sql(mapped, replace_pilot, str(assign_technician) if assign_technician else None), encoding="utf-8")
+    print(f"SQL generated (no database write): {output}")
+    print(f'Load it with: psql --dbname "$DATABASE_URL" --set ON_ERROR_STOP=1 --file "{output}"')
     return 0
 
 

@@ -34,7 +34,7 @@ Estado: entrega, copia fechada. Describe la instalación para desarrollo y prueb
 2. **Base de datos**, una de estas opciones:
    - **Docker Compose** (desarrollo): `docker compose up --build` en `backend/`. PostgreSQL queda en el puerto `15432` y la API en `8080`.
    - **PostgreSQL propio:** `npm run pilot:bootstrap`. Crea el esquema en una base vacía; si la base tiene datos, se detiene.
-   - **Datos de prueba (opcional):** `npm run pilot:field-test` y `npm run pilot:migrate:field-test`. Ver el manual técnico.
+   - **Datos de prueba (opcional):** `npm run pilot:field-test -- <ruta.xlsx>` genera un `.sql` en `backend/sql/` sin escribir en la base; se carga con `psql`. `npm run pilot:migrate:field-test` aplica el dataset de prueba disponible. Ver el manual técnico.
 3. **Aplicación:** en `field-app/`, ejecutar `npm ci`. Para desarrollo sin servidor: `npm run dev`. Para desarrollo conectado, definir `VITE_PILOT_BACKEND_URL`. Para producción: `npm run build`.
 4. **Pruebas sin base de datos:** en `backend/`, `npm run test:unit`.
 

@@ -212,3 +212,9 @@ Solo contiene decisiones que un agente no debe reinterpretar sin una instrucció
 **Estado:** vigente
 **Decisión:** `docs/archive/` sale del árbol versionado. Contenía especificaciones anteriores y datos de personas (cédula, correo institucional, nombres de clientes, cuentas y medidores). Sus hallazgos abiertos pasan a `docs/operations/verificacion-entrega.md` (sección Hallazgos abiertos). El seed `002_seed.sql` conserva el usuario de un técnico real por decisión del equipo; queda como pendiente de SEPSA en `14-pendientes-sepsa.md`, sección B.
 **Consecuencia:** El historial de git conserva los archivos y no se reescribe (D031). Reescribirlo es una decisión aparte que requiere aprobación explícita. Los enlaces a `docs/archive/` se retiran de `README.md`, `AGENTS.md`, `docs/PROJECT.md` y `docs/ARCHITECTURE.md`.
+
+## D036 — El importador de Excel genera SQL y no escribe en la base
+
+**Estado:** vigente
+**Decisión:** `backend/scripts/import-debtors-xlsx.py` recibe la ruta del `.xlsx` y escribe `backend/sql/carga-<nombre>.sql`. No usa `DATABASE_URL` ni ejecuta `psql`; la carga la hace quien opera, con `psql --set ON_ERROR_STOP=1 --file`. El importe de `DEUDA` solo acepta formatos sin ambigüedad (`1.250,50`, `1250,50`, `1,250.50`, `1.250.000`); `1.250` y `1,250` se rechazan en vez de interpretarse.
+**Consecuencia:** Los opcionales `--replace-pilot`, `--create-cut-orders` y `--assign-technician` solo cambian el SQL generado. `npm run pilot:field-test` ya no carga la base. El `.sql` puede contener datos de personas y no se versiona (D031, D035). Si el Excel real trae `DEUDA` con un formato ambiguo, el importador falla y el formato se confirma con SEPSA antes de cargar.
