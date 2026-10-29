@@ -218,3 +218,9 @@ Solo contiene decisiones que un agente no debe reinterpretar sin una instrucció
 **Estado:** vigente
 **Decisión:** `backend/scripts/import-debtors-xlsx.py` recibe la ruta del `.xlsx` y escribe `backend/sql/carga-<nombre>.sql`. No usa `DATABASE_URL` ni ejecuta `psql`; la carga la hace quien opera, con `psql --set ON_ERROR_STOP=1 --file`. El importe de `DEUDA` solo acepta formatos sin ambigüedad (`1.250,50`, `1250,50`, `1,250.50`, `1.250.000`); `1.250` y `1,250` se rechazan en vez de interpretarse.
 **Consecuencia:** Los opcionales `--replace-pilot`, `--create-cut-orders` y `--assign-technician` solo cambian el SQL generado. `npm run pilot:field-test` ya no carga la base. El `.sql` puede contener datos de personas y no se versiona (D031, D035). Si el Excel real trae `DEUDA` con un formato ambiguo, el importador falla y el formato se confirma con SEPSA antes de cargar.
+
+## D037 — Carga de órdenes sin reemplazo y roles por grant
+
+**Estado:** vigente
+**Decisión:** `--create-cut-orders` crea órdenes CUT sin borrar datos del piloto. `--replace-pilot` queda como opción explícita, ya no como requisito. Solo se crea una orden a un deudor que no tenga una orden `GENERADO` para el propósito CUT, la misma regla que impone la base (`orders_active_debtor_purpose_idx`). Una orden `EJECUTADO` no bloquea. El técnico y el administrador se buscan por `user_role_grants`, como hace la aplicación, y no por `users.role`. `--admin-username` elige el administrador (por defecto `admin.sepsa`).
+**Consecuencia:** El `.sql` sirve para una sola ejecución. Si después de generarlo un deudor del archivo pasa a `EJECUTADO`, volver a ejecutarlo falla por `orders_pkey` y revierte todo; hay que regenerarlo. Si la cuenta elegida no tiene el grant requerido, la carga falla antes de crear órdenes. Los deudores que ya existen se actualizan con los datos del Excel (`ON CONFLICT`), como antes de este cambio.

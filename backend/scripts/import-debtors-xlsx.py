@@ -203,10 +203,72 @@ def map_row(headers: list[str], values: list[str], excel_row: int, dataset: str 
     }
 
 
-def make_sql(rows: list[dict[str, object]], replace_pilot: bool = False, assign_technician: str | None = None) -> str:
-    if assign_technician and not replace_pilot:
-        raise ValueError("--assign-technician requires --replace-pilot so assignment is bounded to this field-test load.")
+def cut_orders_sql(rows: list[dict[str, object]], admin_username: str, technician_username: str) -> str:
+    candidates = [
+        (str(uuid.uuid4()), f"CUC-{uuid.uuid4()}", str(row["debtor_id"]), str(uuid.uuid4()), str(uuid.uuid4()), str(uuid.uuid4()))
+        for row in rows
+    ]
+    if not candidates:
+        return ""
+    values = ",\n    ".join(
+        f"({sql_literal(order_id)}::uuid, {sql_literal(cuc)}, {sql_literal(debtor_id)}, "
+        f"{sql_literal(assignment_id)}::uuid, {sql_literal(create_audit_id)}::uuid, {sql_literal(assign_audit_id)}::uuid)"
+        for order_id, cuc, debtor_id, assignment_id, create_audit_id, assign_audit_id in candidates
+    )
+    admin = sql_literal(admin_username)
+    technician = sql_literal(technician_username)
+    return f"""DO $$
+DECLARE
+  v_admin uuid;
+  v_technician uuid;
+  v_created integer := 0;
+  v_skipped integer := 0;
+  r record;
+BEGIN
+  SELECT u.user_id INTO v_admin FROM users u
+  WHERE u.username = {admin} AND u.enabled = true AND u.source = 'PILOT_PROVISIONAL'
+    AND EXISTS (SELECT 1 FROM user_role_grants g WHERE g.user_id = u.user_id AND g.role = 'ADMIN');
+  IF v_admin IS NULL THEN
+    RAISE EXCEPTION 'Required pilot admin % is missing, disabled, or has no ADMIN grant.', {admin};
+  END IF;
+  SELECT u.user_id INTO v_technician FROM users u
+  WHERE u.username = {technician} AND u.enabled = true AND u.source = 'PILOT_PROVISIONAL'
+    AND EXISTS (SELECT 1 FROM user_role_grants g WHERE g.user_id = u.user_id AND g.role = 'TECHNICIAN');
+  IF v_technician IS NULL THEN
+    RAISE EXCEPTION 'Requested pilot technician % is missing, disabled, or has no TECHNICIAN grant.', {technician};
+  END IF;
 
+  FOR r IN
+    SELECT * FROM (VALUES
+    {values}
+    ) AS c(order_id, cuc, debtor_id, assignment_id, create_audit_id, assign_audit_id)
+  LOOP
+    IF EXISTS (SELECT 1 FROM orders o WHERE o.debtor_id = r.debtor_id AND o.purpose = 'CUT' AND o.status = 'GENERADO') THEN
+      v_skipped := v_skipped + 1;
+      CONTINUE;
+    END IF;
+
+    INSERT INTO orders(order_id, cuc, debtor_id, purpose, status, physical_status, version, created_by, source)
+    VALUES (r.order_id, r.cuc, r.debtor_id, 'CUT', 'GENERADO', 'NONE', 1, v_admin, 'PILOT_PROVISIONAL');
+    INSERT INTO audit_events(audit_id, actor_id, actor_role, action, entity_id, order_id, operation_id, result, transition, metadata, source)
+    VALUES (r.create_audit_id, v_admin, 'ADMIN', 'CREATE_ORDER', r.order_id::text, r.order_id, 'FIELD-TEST-CREATE-' || r.debtor_id, 'accepted',
+      jsonb_build_object('before', NULL, 'after', 'GENERADO', 'version', 1),
+      jsonb_build_object('field_test', true, 'debtor_id', r.debtor_id), 'PILOT_PROVISIONAL');
+    UPDATE orders SET assigned_technician_id = v_technician, version = 2, updated_at = now()
+    WHERE order_id = r.order_id AND status = 'GENERADO' AND version = 1;
+    INSERT INTO order_assignments(assignment_id, order_id, technician_id, assigned_by, from_technician_id, version, source)
+    VALUES (r.assignment_id, r.order_id, v_technician, v_admin, NULL, 2, 'PILOT_PROVISIONAL');
+    INSERT INTO audit_events(audit_id, actor_id, actor_role, action, entity_id, order_id, operation_id, result, transition, metadata, source)
+    VALUES (r.assign_audit_id, v_admin, 'ADMIN', 'ASSIGN_ORDER', r.order_id::text, r.order_id, 'FIELD-TEST-ASSIGN-' || r.debtor_id, 'accepted',
+      jsonb_build_object('before', NULL, 'after', v_technician, 'version', 2),
+      jsonb_build_object('field_test', true, 'technician_username', {technician}), 'PILOT_PROVISIONAL');
+    v_created := v_created + 1;
+  END LOOP;
+  RAISE NOTICE 'Ordenes creadas: %. Omitidas por tener orden GENERADA: %.', v_created, v_skipped;
+END $$;"""
+
+
+def make_sql(rows: list[dict[str, object]], replace_pilot: bool = False, assign_technician: str | None = None, admin_username: str = "admin.sepsa") -> str:
     columns = [
         "debtor_id", "account_id", "supply_id", "customer_name", "address", "reference_text", "meter_id",
         "area", "locality", "route", "debt_cents", "months_pending", "kardex", "context", "updated_at",
@@ -277,45 +339,10 @@ ON CONFLICT (debtor_id) DO UPDATE SET
   %s;""" % (", ".join(columns), ",\n  ".join(values), ",\n  ".join(updates)))
 
     if assign_technician:
-        technician_literal = sql_literal(assign_technician)
-        technician_error = sql_literal(f"Requested pilot technician is missing, disabled, or not a technician: {assign_technician}")
-        admin_selector = "(SELECT user_id FROM users WHERE username = 'admin.sepsa' AND role = 'ADMIN' AND enabled = true AND source = 'PILOT_PROVISIONAL')"
-        technician_selector = f"(SELECT user_id FROM users WHERE username = {technician_literal} AND role = 'TECHNICIAN' AND enabled = true AND source = 'PILOT_PROVISIONAL')"
-        statements.append(f"""DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM users WHERE username = 'admin.sepsa' AND role = 'ADMIN' AND enabled = true AND source = 'PILOT_PROVISIONAL') THEN
-    RAISE EXCEPTION 'Required pilot admin admin.sepsa is missing or disabled.';
-  END IF;
-  IF NOT EXISTS (SELECT 1 FROM users WHERE username = {technician_literal} AND role = 'TECHNICIAN' AND enabled = true AND source = 'PILOT_PROVISIONAL') THEN
-    RAISE EXCEPTION {technician_error};
-  END IF;
-END $$;""")
-
         eligible_rows = [row for row in rows if cut_order_eligible(row)]
-        for row in eligible_rows:
-            order_id = str(uuid.uuid4())
-            assignment_id = str(uuid.uuid4())
-            cuc = f"CUC-{uuid.uuid4()}"
-            debtor_id = str(row["debtor_id"])
-            create_operation_id = f"FIELD-TEST-CREATE-{debtor_id}"
-            assignment_operation_id = f"FIELD-TEST-ASSIGN-{debtor_id}"
-            statements.extend([
-                f"""INSERT INTO orders(order_id, cuc, debtor_id, purpose, status, physical_status, version, created_by, source)
-VALUES ({sql_literal(order_id)}, {sql_literal(cuc)}, {sql_literal(debtor_id)}, 'CUT', 'GENERADO', 'NONE', 1, {admin_selector}, 'PILOT_PROVISIONAL');""",
-                f"""INSERT INTO audit_events(audit_id, actor_id, actor_role, action, entity_id, order_id, operation_id, result, transition, metadata, source)
-VALUES ({sql_literal(str(uuid.uuid4()))}, {admin_selector}, 'ADMIN', 'CREATE_ORDER', {sql_literal(order_id)}, {sql_literal(order_id)}, {sql_literal(create_operation_id)}, 'accepted',
-  jsonb_build_object('before', NULL, 'after', 'GENERADO', 'version', 1),
-  {json_literal({'field_test': True, 'debtor_id': debtor_id})}, 'PILOT_PROVISIONAL');""",
-                f"""UPDATE orders
-SET assigned_technician_id = {technician_selector}, version = 2, updated_at = now()
-WHERE order_id = {sql_literal(order_id)} AND status = 'GENERADO' AND version = 1;""",
-                f"""INSERT INTO order_assignments(assignment_id, order_id, technician_id, assigned_by, from_technician_id, version, source)
-VALUES ({sql_literal(assignment_id)}, {sql_literal(order_id)}, {technician_selector}, {admin_selector}, NULL, 2, 'PILOT_PROVISIONAL');""",
-                f"""INSERT INTO audit_events(audit_id, actor_id, actor_role, action, entity_id, order_id, operation_id, result, transition, metadata, source)
-VALUES ({sql_literal(str(uuid.uuid4()))}, {admin_selector}, 'ADMIN', 'ASSIGN_ORDER', {sql_literal(order_id)}, {sql_literal(order_id)}, {sql_literal(assignment_operation_id)}, 'accepted',
-  jsonb_build_object('before', NULL, 'after', {technician_selector}, 'version', 2),
-  {json_literal({'field_test': True, 'technician_username': assign_technician})}, 'PILOT_PROVISIONAL');""",
-            ])
+        block = cut_orders_sql(eligible_rows, admin_username, assign_technician)
+        if block:
+            statements.append(block)
 
     statements.append("COMMIT;")
     return "\n\n".join(statements) + "\n"
@@ -323,7 +350,7 @@ VALUES ({sql_literal(str(uuid.uuid4()))}, {admin_selector}, 'ADMIN', 'ASSIGN_ORD
 
 def parse_arguments(arguments: list[str]) -> dict[str, object]:
     if not arguments:
-        raise ValueError("Usage: import-debtors-xlsx.py PATH [--dataset DATASET] [--dry-run] [--replace-pilot --create-cut-orders --assign-technician USERNAME]")
+        raise ValueError("Usage: import-debtors-xlsx.py PATH [--dataset DATASET] [--dry-run] [--replace-pilot] [--create-cut-orders --assign-technician USERNAME [--admin-username USERNAME]]")
 
     path: Path | None = None
     dataset = "EXCEL_IMPORTED"
@@ -331,6 +358,7 @@ def parse_arguments(arguments: list[str]) -> dict[str, object]:
     replace_pilot = False
     create_cut_orders = False
     assign_technician: str | None = None
+    admin_username: str | None = None
     index = 0
     while index < len(arguments):
         argument = arguments[index]
@@ -341,12 +369,14 @@ def parse_arguments(arguments: list[str]) -> dict[str, object]:
                 replace_pilot = True
             elif argument == "--create-cut-orders":
                 create_cut_orders = True
-            elif argument in {"--dataset", "--assign-technician"}:
+            elif argument in {"--dataset", "--assign-technician", "--admin-username"}:
                 index += 1
                 if index >= len(arguments) or arguments[index].startswith("--"):
                     raise ValueError(f"{argument} requires a value.")
                 if argument == "--dataset":
                     dataset = arguments[index]
+                elif argument == "--admin-username":
+                    admin_username = arguments[index]
                 else:
                     assign_technician = arguments[index]
             else:
@@ -365,14 +395,15 @@ def parse_arguments(arguments: list[str]) -> dict[str, object]:
         raise ValueError("--create-cut-orders requires --assign-technician.")
     if assign_technician and not create_cut_orders:
         raise ValueError("--assign-technician requires --create-cut-orders.")
-    if create_cut_orders and not replace_pilot:
-        raise ValueError("--create-cut-orders requires --replace-pilot so orders are not duplicated or reassigned silently.")
+    if admin_username and not create_cut_orders:
+        raise ValueError("--admin-username requires --create-cut-orders.")
     return {
         "path": path,
         "dataset": dataset,
         "dry_run": dry_run,
         "replace_pilot": replace_pilot,
         "assign_technician": assign_technician,
+        "admin_username": admin_username or "admin.sepsa",
     }
 
 
@@ -383,6 +414,7 @@ def main() -> int:
     dry_run = bool(options["dry_run"])
     replace_pilot = bool(options["replace_pilot"])
     assign_technician = options["assign_technician"]
+    admin_username = str(options["admin_username"])
     if not isinstance(path, Path):
         raise ValueError("Invalid Excel path.")
     if not path.is_file():
@@ -416,7 +448,7 @@ def main() -> int:
     if output.exists():
         print(f"{output} already exists; move or delete it before generating again.", file=sys.stderr)
         return 2
-    output.write_text(make_sql(mapped, replace_pilot, str(assign_technician) if assign_technician else None), encoding="utf-8")
+    output.write_text(make_sql(mapped, replace_pilot, str(assign_technician) if assign_technician else None, admin_username), encoding="utf-8")
     print(f"SQL generated (no database write): {output}")
     print(f'Load it with: psql --dbname "$DATABASE_URL" --set ON_ERROR_STOP=1 --file "{output}"')
     return 0
