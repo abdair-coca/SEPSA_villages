@@ -200,7 +200,7 @@ describe("FieldApp SSR shell", () => {
 
     store.setTab("orders");
     const orders = html(store);
-    expect(orders).toContain("ord-24017");
+    expect(orders).toContain("maría flores");
     expect(orders).toContain('data-variant="minimal"');
     expect(orders).not.toContain("<h1>jornada de campo</h1>");
     expect(orders).toContain("sincronizar ahora");
@@ -264,7 +264,7 @@ describe("FieldApp SSR shell", () => {
     expect(map).toContain("expandir mapa a pantalla completa");
     expect(map).toContain("red disponible");
     store.setTab("orders");
-    expect(html(store)).toContain("bandeja asignada");
+    expect(html(store)).toContain('id="orders-title"');
   });
 
   it("renders durable queue state after local visit", async () => {
@@ -572,9 +572,6 @@ describe("FieldApp SSR shell", () => {
     expect(firstPage).toContain('aria-label="paginación de órdenes"');
     expect(firstPage).toContain("página 1 de 2");
     expect(firstPage).toContain('aria-label="filtrar órdenes"');
-    expect(firstPage).toContain('aria-controls="order-filter-options"');
-    expect(firstPage).toContain('aria-expanded="true"');
-    expect(firstPage).toContain('id="order-filter-options"');
     expect(firstPage).toContain('role="group" aria-label="filtrar órdenes"');
     expect(firstPage).toContain('aria-pressed="true"');
     expect(firstPage).toContain("todas");
@@ -582,7 +579,7 @@ describe("FieldApp SSR shell", () => {
     expect(firstPage).toContain("ejecutadas");
     expect(firstPage).toContain("anuladas");
     expect(firstPage).toContain("revisión");
-    expect(firstPage).toContain("buscar por cuenta, medidor, cliente, ruta o correlativo");
+    expect(firstPage).toContain("cliente, cuenta, medidor o ruta");
     expect(firstPage).toContain("cliente página 1");
     expect(firstPage).toContain("cliente página 5");
     expect(firstPage).not.toContain("cliente página 6");

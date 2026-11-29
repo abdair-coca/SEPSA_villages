@@ -128,25 +128,30 @@ try {
   }
   await viewport(390, 844);
   if (!baseline) {
-    await click('.order-pagination__controls button:last-child');
+    // Móvil (D039): lista completa con scroll, sin paginación; varias órdenes visibles a la vez.
     // El lote cubre la página visible de suministros (7, «Seleccionar página»; 91b26e9), así que hay 7 órdenes.
-    await waitFor(`document.querySelector('.order-pagination__controls span').textContent === 'Página 2 de 7'`);
-    await click('.order-pagination__controls button:first-child');
+    assert.equal(await evaluate(`document.querySelector('.orders__pagination') === null`), true, "Mobile tray must not paginate");
+    assert.equal(await evaluate(`document.querySelectorAll('.order-row').length`), 7, "Mobile tray lists every order");
+    const visibleRows = await evaluate(`[...document.querySelectorAll('.order-row')].filter((row) => row.getBoundingClientRect().top < innerHeight).length`);
+    assert.ok(visibleRows >= 3, `At least 3 orders visible at 390x844, got ${visibleRows}`);
     await setInput('#order-search', 'no-such-smoke-order');
     await waitFor(`document.querySelector('.order-list-empty') !== null`);
     await click('.ui-search-field .search-clear-btn');
-    await waitFor(`document.querySelector('.order-card') !== null`);
-    observations.push({ check: "shared-search-clear-and-pagination", passed: true });
+    await waitFor(`document.querySelector('.order-row') !== null`);
+    // Escritorio conserva la paginación de 5 en 5.
+    await viewport(1280, 900);
+    await waitFor(`document.querySelector('.orders__pager span')?.textContent === 'Página 1 de 2'`);
+    await click('.orders__pager button:last-child');
+    await waitFor(`document.querySelector('.orders__pager span').textContent === 'Página 2 de 2'`);
+    await click('.orders__pager button:first-child');
+    await viewport(390, 844);
+    observations.push({ check: "shared-search-clear-and-pagination", passed: true, visibleRows });
   }
-  await click(".order-filter-disclosure > summary");
-  await waitFor(`document.querySelector('.order-filter-disclosure').open === true`);
-  await delay(350);
-  const filterOnTop = await evaluate(`(() => { const row = document.querySelector('#order-filter-options'); const rect = row.getBoundingClientRect(); const point = document.elementFromPoint(rect.x + 20, rect.y + 20); return row.contains(point); })()`);
-  observations.push({ check: "filters-above-card", passed: filterOnTop });
-  if (!baseline) assert.equal(filterOnTop, true, "Filters must paint above order cards");
+  const filtersVisible = await evaluate(`(() => { const row = document.querySelector('.orders__filters'); const rect = row.getBoundingClientRect(); const point = document.elementFromPoint(rect.x + 20, rect.y + rect.height / 2); return row.contains(point); })()`);
+  observations.push({ check: "filters-visible", passed: filtersVisible });
+  if (!baseline) assert.equal(filtersVisible, true, "Status filters must be visible without opening a panel");
   await screenshot("orders-filters-390");
-  await click(".order-filter-disclosure > summary");
-  await click(".order-card__action-btn");
+  await click(".order-row__open");
   await waitFor(`document.querySelector('.order-review-mobile:not([hidden])') !== null`);
   await screenshot("detail-390");
   if (!baseline) {

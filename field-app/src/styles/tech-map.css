@@ -422,7 +422,7 @@
   100% { transform: scale(1.8); opacity: 0; }
 }
 
-.btn-icon, .toolbar-icon, .card-address-icon, .search-field-icon{
+.btn-icon, .toolbar-icon, .search-field-icon {
   display: inline-block;
   vertical-align: middle;
   flex-shrink: 0;
@@ -450,12 +450,6 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-}
-
-.order-card__address{
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
 }
 
 .map-popup{

@@ -2,17 +2,16 @@
 
 /* Brief entrance motion marks newly mounted work surfaces and their first content. */
 
-.field-app .workbench > .map-page > :nth-child(-n + 3), .field-app .workbench > .queue-panel > :is(.panel-heading, .queue-intro, .queue-list), .field-app .workbench > .orders-tray > :nth-child(-n + 3) {
+.field-app .workbench > .map-page > :nth-child(-n + 3), .field-app .workbench > .queue-panel > :is(.panel-heading, .queue-intro, .queue-list) {
   animation: field-surface-enter var(--motion-enter) var(--ease-field) both;
 }
 
-.field-app .workbench > .map-page > :nth-child(2), .field-app .workbench > .queue-panel > .queue-intro, .field-app .workbench > .orders-tray > :nth-child(2) {
+.field-app .workbench > .map-page > :nth-child(2), .field-app .workbench > .queue-panel > .queue-intro {
   animation-delay: var(--motion-stagger);
 }
 
 .field-app .workbench > .map-page > :nth-child(3),
-.field-app .workbench > .queue-panel > .queue-list,
-.field-app .workbench > .orders-tray > :nth-child(3) {
+.field-app .workbench > .queue-panel > .queue-list {
   animation-delay: calc(var(--motion-stagger) * 2);
 }
 
@@ -28,7 +27,7 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce){.field-app .workbench > .map-page > :nth-child(-n + 3), .field-app .workbench > .queue-panel > :is(.panel-heading, .queue-intro, .queue-list), .field-app .workbench > .orders-tray > :nth-child(-n + 3) {
+@media (prefers-reduced-motion: reduce){.field-app .workbench > .map-page > :nth-child(-n + 3), .field-app .workbench > .queue-panel > :is(.panel-heading, .queue-intro, .queue-list) {
     animation: none;
   }.field-app button,
   .field-app input,

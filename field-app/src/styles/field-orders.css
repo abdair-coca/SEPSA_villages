@@ -1,0 +1,317 @@
+/* Técnico · bandeja "Mis órdenes". Fuente única de estilos de OrderList (D039: scroll en móvil, 5 por página en escritorio). */
+.field-app .orders {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.field-app .orders__title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.field-app .orders__tools {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.field-app .orders__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.field-app .orders-filter {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: 40px;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 0 var(--space-8) 0 var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: var(--text-control);
+  line-height: var(--text-control-line);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* El área táctil llega a 44 px sin agrandar la píldora. */
+.field-app .orders-filter {
+  position: relative;
+}
+
+.field-app .orders-filter::after {
+  position: absolute;
+  inset: -2px 0;
+  content: "";
+}
+
+.field-app .orders-filter:hover {
+  border-color: var(--accent);
+}
+
+.field-app .orders-filter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field-app .orders-filter--active {
+  border-color: var(--ink);
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.field-app .orders-filter__count {
+  display: inline-grid;
+  min-width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  background: var(--sepsa-neutral-soft);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 700;
+}
+
+.field-app .orders-filter--active .orders-filter__count {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.field-app .orders__list {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Tarjeta de orden. */
+.field-app .order-row {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--paper);
+  transition: border-color var(--motion-control) var(--ease-field), box-shadow var(--motion-control) var(--ease-field), transform var(--motion-control) var(--ease-field);
+}
+
+.field-app .order-row:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 4px 16px rgba(23, 32, 51, .06);
+}
+
+.field-app .order-row:active {
+  transform: scale(.99);
+}
+
+.field-app .order-row:has(.order-row__open:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field-app .order-row--selected {
+  border-color: var(--accent);
+}
+
+.field-app .order-row--cancelled {
+  background: var(--surface);
+}
+
+.field-app .order-row--cancelled .order-row__customer,
+.field-app .order-row--cancelled .order-row__debt strong {
+  color: var(--muted);
+}
+
+.field-app .order-row__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+}
+
+.field-app .order-row__customer {
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.field-app .order-row__open {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+}
+
+/* El botón del nombre cubre toda la tarjeta: un toque en cualquier parte abre la orden. */
+.field-app .order-row__open::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.field-app .order-row__open:focus-visible {
+  outline: 0;
+}
+
+.field-app .order-row .status-badge {
+  flex: 0 0 auto;
+}
+
+.field-app .order-row__address {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .order-row__address svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.field-app .order-row__meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+}
+
+.field-app .order-row__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  margin-top: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--line);
+}
+
+.field-app .order-row__debt {
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .order-row__debt strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.field-app .order-row__chevron {
+  color: var(--muted);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.field-app .orders__empty {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.field-app .orders__refresh.primary-action {
+  justify-content: center;
+}
+
+.field-app .orders__pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .orders__pager[class] {
+  width: auto;
+}
+
+@media (min-width: 761px) {
+  .field-app .orders {
+    padding: var(--space-24);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-16);
+    background: var(--paper);
+  }
+
+  .field-app .orders__tools {
+    grid-template-columns: minmax(240px, 1fr) auto;
+    align-items: center;
+  }
+
+  .field-app .order-row {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "top debt chevron"
+      "address debt chevron"
+      "meta debt chevron";
+    column-gap: var(--space-24);
+    background: var(--paper);
+  }
+
+  .field-app .order-row__top { grid-area: top; justify-content: flex-start; }
+  .field-app .order-row__address { grid-area: address; }
+  .field-app .order-row__meta { grid-area: meta; }
+
+  /* En escritorio el pie se aplana: deuda y flecha pasan a columnas propias. */
+  .field-app .order-row__footer {
+    display: contents;
+  }
+
+  .field-app .order-row__debt {
+    grid-area: debt;
+    align-self: center;
+  }
+
+  .field-app .order-row__chevron {
+    grid-area: chevron;
+    align-self: center;
+  }
+}
+
+@media (max-width: 760px) {
+  /* Chips en una fila desplazable de borde a borde. */
+  .field-app .orders__filters {
+    flex-wrap: nowrap;
+    /* De borde a borde sin depender del margen lateral del contenedor. */
+    margin-inline: calc(50% - 50vw);
+    padding: var(--space-2) calc(50vw - 50%);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .field-app .orders__filters::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-app .order-row {
+    transition: none;
+  }
+}

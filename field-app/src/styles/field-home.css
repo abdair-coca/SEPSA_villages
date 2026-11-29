@@ -566,8 +566,9 @@
   /* Resumen en una fila desplazable: cifras primero, sin robar alto a la siguiente orden. */
   .field-app .home-summary__list {
     display: flex;
-    margin-inline: calc(var(--space-16) * -1);
-    padding-inline: var(--space-16);
+    /* De borde a borde sin depender del margen lateral del contenedor. */
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
     overflow-x: auto;
     scrollbar-width: none;
     scroll-snap-type: x proximity;

@@ -9,7 +9,6 @@
 @import "./base.css";
 @import "./tech-workbench.css";
 @import "./tech-kpi-strip.css";
-@import "./tech-filter-chips.css";
 @import "./panel-heading-stats.css";
 @import "./tech-map-actions.css";
 @import "./tech-map.css";
@@ -35,3 +34,4 @@
 @import "./field-navigation.css";
 @import "./login.css";
 @import "./field-home.css";
+@import "./field-orders.css";

@@ -53,18 +53,6 @@
   display: none;
 }
 
-@media (max-width: 760px){.field-app .orders-tray .order-card:nth-child(n + 2){
-    display: none;
-  }.field-app .orders-tray__heading{align-items: center;flex-direction: row}.field-app .orders-tray__heading p{
-    display: none;
-  }.field-app .orders-tray .order-card__address,
-  .field-app .orders-tray .order-card__route{
-    display: none;
-  }.field-app .orders-tray .order-pagination{display: flex;flex-wrap: wrap}.field-app .orders-tray .order-pagination__controls{
-    width: 100%;
-    justify-content: space-between;
-  }}
-
 @media (max-height: 700px) and (max-width: 760px){.field-app .app-header{
     gap: var(--space-8);
     padding-top: var(--space-8);
@@ -80,144 +68,9 @@
     display: inline;
   }}
 
-@media (max-width: 760px){.field-app .workbench:has(> .orders-tray){
-    padding-bottom: calc(76px + env(safe-area-inset-bottom));
-  }.field-app .orders-tray .order-filters .search-field{margin-bottom: var(--space-4)}.field-app .orders-tray .filter-row{
-    flex-wrap: nowrap;
-    gap: var(--space-4);
-    overflow-x: auto;
-    margin-bottom: var(--space-8);
-    padding-bottom: var(--space-2);
-    scrollbar-width: none;
-  }.field-app .orders-tray .filter-row::-webkit-scrollbar{
-    display: none;
-  }.field-app .orders-tray .filter-chip{
-    min-height: 36px;
-    flex: 0 0 auto;
-    padding-inline: var(--space-8);
-  }.field-app .orders-tray .order-card__cuc{
-    display: none;
-  }.field-app .orders-tray .order-pagination button{min-width: 44px;padding-inline: var(--space-8)}}
-
 .field-app .status-badge--ready{
   border-color: var(--sepsa-yellow);
   color: #8d5319;
   background: var(--sepsa-yellow-soft);
 }
 
-@media (max-width: 760px){.field-app:has(.orders-tray) .workbench{
-    padding: var(--space-4) 0 0;
-  }.field-app:has(.orders-tray) .workbench:has(> .orders-tray){
-    padding-bottom: 0;
-  }.field-app .orders-tray{
-    gap: var(--space-8);
-    padding: var(--space-12);
-  }.field-app .orders-tray__heading{
-    margin-bottom: 0;
-  }.field-app .orders-tray__heading .eyebrow,
-  .field-app .orders-tray__heading p{
-    display: none;
-  }.field-app .orders-tray__heading h2{
-    margin: 0;
-    font-size: var(--text-heading);
-    line-height: var(--text-heading-line);
-  }.field-app .orders-tray .order-filters{
-    display: grid;
-    gap: var(--space-4);
-  }/* The entrance transform creates sibling stacking contexts; keep the open filter panel above cards. */
-  .field-app .orders-tray > .order-filters{
-    position: relative;
-    z-index: 2;
-  }.field-app .orders-tray > .order-cards-list{
-    position: relative;
-    z-index: 1;
-  }.field-app .orders-tray .order-filters .search-field{
-    min-height: 40px;
-    margin: 0;
-  }.field-app .order-filter-disclosure > summary{
-    display: flex;
-    min-height: var(--control-height);
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-8);
-    padding: 0 var(--space-8);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-6);
-    color: var(--ink);
-    background: var(--paper);
-    font-size: var(--text-control);
-    line-height: var(--text-control-line);
-    font-weight: 700;
-    list-style: none;
-    cursor: pointer;
-  }.field-app .order-filter-disclosure--compact{
-    position: relative;
-    z-index: 5;
-  }.field-app .order-filter-disclosure > summary::-webkit-details-marker{
-    display: none;
-  }.field-app .order-filter-disclosure > summary::after{
-    content: "+";
-    color: var(--accent);
-    font-size: 18px;
-    line-height: 20px;
-  }.field-app .order-filter-disclosure[open] > summary::after{
-    content: "−";
-  }.field-app .order-filter-disclosure__current{
-    margin-left: auto;
-    color: var(--muted);
-    font-weight: 600;
-  }.field-app .order-filter-disclosure:focus-within > summary{
-    outline: 3px solid rgba(232, 93, 4, .26);
-    outline-offset: 2px;
-  }.field-app .order-filter-disclosure .filter-row{
-    position: absolute;
-    z-index: 6;
-    top: calc(100% + var(--space-4));
-    right: 0;
-    left: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-8);
-    margin: 0;
-    padding: var(--space-8);
-    overflow: visible;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-6);
-    background: var(--paper);
-    box-shadow: 0 8px 24px rgba(23, 32, 51, .16);
-  }.field-app .order-filter-disclosure .filter-chip{
-    min-width: 0;
-    min-height: var(--control-height);
-    justify-content: space-between;
-    gap: var(--space-4);
-    white-space: nowrap;
-  }.field-app .order-filter-disclosure .filter-chip > span:first-child{
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }.field-app .orders-tray .order-card{
-    gap: var(--space-8);
-    padding: var(--space-12);
-  }.field-app .orders-tray .order-card__header{
-    min-height: 28px;
-  }.field-app .orders-tray .order-card__body{
-    gap: var(--space-2);
-  }.field-app .orders-tray .order-card__customer{
-    font-size: 18px;
-    line-height: 24px;
-    overflow-wrap: anywhere;
-  }.field-app .orders-tray .order-card__supply{
-    font-size: var(--text-body);
-    line-height: var(--text-body-line);
-  }.field-app .orders-tray .order-card__footer{
-    gap: var(--space-8);
-    padding-top: var(--space-4);
-  }.field-app .orders-tray .order-card__action-btn{
-    min-height: 44px;
-  }.field-app .orders-tray .order-pagination{
-    gap: var(--space-4);
-    margin-top: 0;
-  }.field-app .orders-tray .order-pagination__controls{
-    min-height: 40px;
-  }.field-app .orders-tray .order-pagination button{
-    min-height: 44px;
-  }}

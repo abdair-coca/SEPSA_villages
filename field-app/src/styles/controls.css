@@ -177,27 +177,6 @@
   outline-offset: 2px;
 }
 
-@media (min-width: 761px) {
-  .field-app .order-filter-disclosure > summary {
-    display: flex;
-    align-items: center;
-    gap: var(--space-12);
-    min-height: var(--control-height);
-    margin-block: var(--space-8);
-    padding: var(--space-8) var(--space-12);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-8);
-    font-size: var(--text-control);
-    line-height: var(--text-control-line);
-    cursor: pointer;
-  }
-
-  .field-app .order-filter-disclosure__current {
-    margin-left: auto;
-    color: var(--muted);
-  }
-}
-
 @media (max-width: 760px) {
   .ui-modal-root .admin-modal {
     padding: var(--space-16);

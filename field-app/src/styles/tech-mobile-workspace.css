@@ -70,14 +70,14 @@
   padding: var(--space-24) 0 var(--space-48);
 }
 
-.field-app .orders-tray, .field-app .map-page__surface {
+.field-app .map-page__surface {
   border: 1px solid var(--line);
   border-radius: var(--radius-12);
   background: var(--paper);
   box-shadow: 0 10px 28px rgba(66, 51, 33, .045);
 }
 
-.field-app .map-page__heading, .field-app .orders-tray__heading{
+.field-app .map-page__heading {
   display: flex;
   align-items: start;
   justify-content: space-between;
@@ -91,14 +91,14 @@
   line-height: 28px;
 }
 
-.field-app .map-page__heading p, .field-app .orders-tray__heading p{
+.field-app .map-page__heading p {
   margin: var(--space-2) 0 0;
   color: var(--muted);
   font-size: 11px;
   line-height: 16px;
 }
 
-.field-app .map-page__count, .field-app .orders-tray__count{
+.field-app .map-page__count {
   flex: 0 0 auto;
   padding: var(--space-4) var(--space-8);
   border-radius: var(--radius-full);
@@ -153,44 +153,8 @@
   background: var(--accent);
 }
 
-.field-app .orders-tray,
-.field-app .map-page{
+.field-app .map-page {
   padding: var(--space-24);
-}
-
-.field-app .orders-tray__heading{
-  align-items: center;
-  margin-bottom: var(--space-16);
-}
-
-.field-app .orders-tray__heading h2{
-  margin-top: var(--space-4);
-}
-
-.field-app .orders-tray__heading p{
-  font-size: 12px;
-  line-height: 16px;
-}
-
-.field-app .orders-tray__count{
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  padding: 0;
-  color: #9a571e;
-  background: var(--field-accent-soft);
-}
-
-.field-app .orders-tray .order-card{
-  border-radius: var(--radius-8);
-  background: var(--paper);
-}
-
-.field-app .orders-tray .order-card:hover,
-.field-app .orders-tray .order-card--selected{
-  border-color: #e5ab7c;
-  background: #fff9f2;
 }
 
 .field-app .map-page{
@@ -308,8 +272,7 @@
   .field-app .workbench,
   .field-app .message{
     width: calc(100% - 32px);
-  }.field-app .app-header{grid-template-columns: 1fr}.field-app .orders-tray,
-  .field-app .map-page {
+  }.field-app .app-header{grid-template-columns: 1fr}.field-app .map-page {
     padding: var(--space-16);
   }.field-app .map-page__surface{
     padding: 0;
@@ -345,7 +308,7 @@
   }.field-app .identity-block h1{
     font-size: 30px;
     line-height: 36px;
-  }.field-app .map-page__heading, .field-app .orders-tray__heading {
+  }.field-app .map-page__heading {
     align-items: flex-start;
     flex-direction: column;
   }.field-app .map-page__surface .field-map-canvas{
