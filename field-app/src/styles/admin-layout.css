@@ -1,0 +1,312 @@
+/* Administrador · estructura: cabecera, pestañas Suministros/Órdenes, lista + ficha lateral (D040).
+   En escritorio la ficha es una columna fija a la derecha; hasta 1040 px se abre a pantalla completa. */
+.operations-app .app-header--admin.app-shell[data-shell="shared"] {
+  padding-bottom: 0;
+}
+
+.operations-app .app-header--admin .app-header__heading h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 36px;
+  letter-spacing: -.03em;
+}
+
+.operations-app .ops {
+  display: grid;
+  gap: var(--space-16);
+  width: min(1280px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: var(--space-24) 0 var(--space-96);
+}
+
+/* Pestañas: control segmentado. */
+.operations-app .ops-tabs {
+  display: inline-flex;
+  justify-self: start;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--paper);
+}
+
+.operations-app .ops-tab {
+  display: inline-flex;
+  min-height: var(--control-height);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: 0 var(--space-16);
+  border: 0;
+  border-radius: var(--radius-8);
+  color: var(--muted);
+  background: transparent;
+  font-size: var(--text-control);
+  line-height: var(--text-control-line);
+  font-weight: 600;
+  transition: color var(--motion-control) var(--ease-field), background-color var(--motion-control) var(--ease-field);
+}
+
+.operations-app .ops-tab:hover {
+  color: var(--ink);
+}
+
+.operations-app .ops-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.operations-app .ops-tab[aria-selected="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.operations-app .ops-tab__count {
+  display: inline-grid;
+  min-width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  background: var(--sepsa-neutral-soft);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 700;
+}
+
+.operations-app .ops-tab[aria-selected="true"] .ops-tab__count {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.operations-app .ops-tab__alert {
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-pill);
+  color: #8a3d0f;
+  background: var(--accent-soft);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Lista + ficha. */
+.operations-app .ops-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
+  align-items: start;
+  gap: var(--space-24);
+}
+
+.operations-app .ops-layout__main {
+  min-width: 0;
+}
+
+.operations-app .ops-layout__panel {
+  position: sticky;
+  top: var(--space-24);
+  display: grid;
+  max-height: calc(100dvh - var(--space-48));
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--paper);
+}
+
+.operations-app .ops-panel__bar {
+  display: none;
+}
+
+.operations-app .ops-panel__empty {
+  margin: var(--space-24);
+}
+
+/* Pestaña Órdenes: chips de estado. */
+.operations-app .ops-orders {
+  display: grid;
+  gap: var(--space-16);
+  min-width: 0;
+}
+
+.operations-app .ops-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.operations-app .ops-chip {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-height: 40px;
+  align-items: center;
+  gap: var(--space-8);
+  padding: 0 var(--space-8) 0 var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: var(--text-control);
+  line-height: var(--text-control-line);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: border-color var(--motion-control) var(--ease-field), background-color var(--motion-control) var(--ease-field);
+}
+
+/* El área táctil llega a 44 px sin agrandar la píldora. */
+.operations-app .ops-chip::after {
+  position: absolute;
+  inset: -2px 0;
+  content: "";
+}
+
+.operations-app .ops-chip:hover {
+  border-color: var(--accent);
+}
+
+.operations-app .ops-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.operations-app .ops-chip--active {
+  border-color: var(--ink);
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.operations-app .ops-chip__count {
+  display: inline-grid;
+  min-width: 24px;
+  height: 24px;
+  place-items: center;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  background: var(--sepsa-neutral-soft);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 700;
+}
+
+.operations-app .ops-chip--active .ops-chip__count {
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.operations-app .ops-chip--unassigned .ops-chip__count,
+.operations-app .ops-chip--uncertain .ops-chip__count {
+  color: #8a3d0f;
+  background: var(--accent-soft);
+}
+
+/* Hasta 1040 px: una columna; la ficha solo aparece al elegir algo y ocupa la pantalla. */
+@media (max-width: 1040px) {
+  .operations-app .ops-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .operations-app .ops-layout__panel {
+    display: none;
+  }
+
+  .operations-app .ops-layout--panel-open .ops-layout__panel {
+    position: fixed;
+    inset: 0;
+    z-index: var(--layer-fullscreen);
+    display: flex;
+    flex-direction: column;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    background: var(--warm-bg);
+    animation: ops-panel-in var(--motion-enter) var(--ease-field);
+  }
+
+  .operations-app .ops-panel__bar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    min-height: calc(56px + env(safe-area-inset-top));
+    align-items: center;
+    padding: env(safe-area-inset-top) var(--space-12) 0;
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  .operations-app .ops-panel__back {
+    min-height: var(--control-height);
+    padding: 0 var(--space-12);
+    border: 0;
+    border-radius: var(--radius-8);
+    color: var(--ink);
+    background: transparent;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+
+  .operations-app .ops-panel__back:hover {
+    background: var(--sepsa-neutral-soft);
+  }
+
+  .operations-app .ops-panel__back:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}
+
+@media (max-width: 760px) {
+  .operations-app .app-header--admin .app-header__heading h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .operations-app .ops {
+    width: calc(100% - 24px);
+    padding-top: var(--space-16);
+  }
+
+  .operations-app .ops-tabs {
+    display: flex;
+    justify-self: stretch;
+  }
+
+  .operations-app .ops-tab {
+    flex: 1 1 0;
+    padding-inline: var(--space-8);
+  }
+
+  .operations-app .ops-tab__alert {
+    display: none;
+  }
+
+  .operations-app .ops-chips {
+    flex-wrap: nowrap;
+    margin-inline: -12px;
+    padding: 2px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .operations-app .ops-chips::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes ops-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .operations-app .ops-layout--panel-open .ops-layout__panel {
+    animation: none;
+  }
+}

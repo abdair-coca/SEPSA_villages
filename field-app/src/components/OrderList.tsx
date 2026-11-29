@@ -10,10 +10,10 @@ import { IconPin } from "./common/Icons";
 import { SearchField } from "./common/SearchField";
 import { PaginationControls } from "./common/PaginationControls";
 import { AppStateCard } from "./common/UiState";
+import { useCompactViewport } from "./common/useCompactViewport";
 import { fieldOrderStatusLabel, orderStatusTone } from "../utils/labels";
 import { formatDebt } from "../utils/format";
 
-const COMPACT_VIEWPORT_QUERY = "(max-width: 760px)";
 const DESKTOP_ORDERS_PER_PAGE = 5;
 
 export function OrdersPanel({ state, orders, store, onRefreshAssigned, onOpenOrder }: { state: AppState; orders: WorkOrder[]; store: AppStore; onRefreshAssigned?: () => void; onOpenOrder: () => void }) {
@@ -67,18 +67,6 @@ export function OrdersPanel({ state, orders, store, onRefreshAssigned, onOpenOrd
       ) : null}
     </section>
   );
-}
-
-function useCompactViewport(): boolean {
-  const [isCompact, setIsCompact] = useState(() => typeof window !== "undefined" && window.matchMedia(COMPACT_VIEWPORT_QUERY).matches);
-  useEffect(() => {
-    const media = window.matchMedia(COMPACT_VIEWPORT_QUERY);
-    const update = () => setIsCompact(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-  return isCompact;
 }
 
 /** Tarjeta de orden: el nombre del cliente es el botón que la abre y su área táctil cubre toda la tarjeta. */

@@ -15,9 +15,10 @@ import {
 import type { DebtorFilterRecord, OperationsAuthorityPort } from "../ports/authority";
 import { AppHeader, type AppHeaderRoleSwitch } from "../components/AppHeader";
 import { NOTIFICATION_AUTO_DISMISS_MS, Notification, shouldAutoDismissNotification } from "../components/common/Notification";
-import { AdminOverview } from "../components/AdminOverview";
+import { AdminOrderFilters } from "../components/AdminOrderFilters";
 import { AdminReconciliation, reconciliationCaseLabel } from "../components/AdminReconciliation";
 import { IconAlertTriangle } from "../components/common/Icons";
+import { AppStateCard } from "../components/common/UiState";
 import type { ReconciliationItem } from "../domain/types";
 import { DebtorSearchPanel, type SearchFilters } from "../components/DebtorSearchPanel";
 import { SelectedSupplyPanel, EmptySupplyPanel, RecentOrdersPreview } from "../components/AdminSupplyPanel";
@@ -25,7 +26,7 @@ import { AdminOrderDetail } from "../components/AdminOrderDetail";
 import { OrderCreationModal, OrderAssignmentModal, type OrderCreationDialog } from "../components/AdminOrderModals";
 import { findActiveOrderForSupply } from "../domain/policies";
 import { ADMIN_SUPPLIES_PAGE_SIZE, getAdminOrderPage } from "../utils/pagination";
-import { getAdminFilterOptions, matchesFilterValue, getMissingOrderCreationDebtorIds } from "../utils/filters";
+import { adminOrderGroup, getAdminFilterOptions, matchesAdminOrderFilter, matchesFilterValue, getMissingOrderCreationDebtorIds, type AdminOrderFilter } from "../utils/filters";
 
 interface OperationsAppProps {
   authority: OperationsAuthorityPort;
@@ -35,6 +36,9 @@ interface OperationsAppProps {
 }
 
 type MessageTone = "info" | "success" | "error";
+
+/** Pestaña visible: buscar suministros para crear órdenes, o revisar las órdenes ya creadas. */
+type AdminView = "supplies" | "orders";
 
 /** `load`: primera carga; `search`: búsqueda o filtros; `page`: otra página; `refresh`: tras una acción. */
 type SupplyLoadMode = "load" | "search" | "page" | "refresh";
@@ -67,6 +71,8 @@ export function OperationsApp({ authority, session, onLogout, roleSwitch }: Oper
   const [loadError, setLoadError] = useState("");
   const [busy, setBusy] = useState(false);
   const [searching, setSearching] = useState(false);
+  const [view, setView] = useState<AdminView>("supplies");
+  const [orderFilter, setOrderFilter] = useState<AdminOrderFilter>("all");
   const refreshSequence = useRef(0);
   const supplySequence = useRef(0);
   const mounted = useRef(false);
@@ -75,7 +81,6 @@ export function OperationsApp({ authority, session, onLogout, roleSwitch }: Oper
   const liveSearchTimer = useRef<number | undefined>(undefined);
   const lastLiveQuery = useRef(filters.query);
   const skipNextLiveSearch = useRef(false);
-  const orderDetailRef = useRef<HTMLDivElement>(null);
   filtersRef.current = filters;
   scopeRef.current = { authority, session };
 
@@ -218,11 +223,6 @@ export function OperationsApp({ authority, session, onLogout, roleSwitch }: Oper
     };
   }, [filters.query, authority, session.sessionId]);
 
-  useEffect(() => {
-    if (!selectedOrder || !orderDetailRef.current) return;
-    orderDetailRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [selectedOrder, orders.length]);
-
   async function search(event: FormEvent) {
     event.preventDefault();
     cancelLiveSearch();
@@ -326,7 +326,7 @@ export function OperationsApp({ authority, session, onLogout, roleSwitch }: Oper
     if (!isActiveSession()) return;
     const firstOrder = createdOrders[0];
     if (mode === "single") {
-      setSelectedOrder(firstOrder.orderId);
+      viewOrder(firstOrder.orderId);
       notify("Orden creada y asignada al técnico seleccionado.", "success");
       return;
     }
@@ -360,7 +360,7 @@ export function OperationsApp({ authority, session, onLogout, roleSwitch }: Oper
         const debtor = knownDebtors[firstDebtorId];
         const activeOrder = findActiveOrderForSupply(refreshedOrders, firstDebtorId, debtor?.accountId);
         if (activeOrder) {
-          setSelectedOrder(activeOrder.orderId);
+          viewOrder(activeOrder.orderId);
           notify("Este suministro ya tiene una orden activa. Revise su ficha para asignarla.", "info");
           return;
         }
@@ -414,20 +414,41 @@ export function OperationsApp({ authority, session, onLogout, roleSwitch }: Oper
     openBatchOrderDialog();
   }
 
+  function changeOrderFilter(filter: AdminOrderFilter): void {
+    setOrderFilter(filter);
+    setOrdersPage(1);
+  }
+
+  /** Desde la ficha del suministro: abre su orden activa en la pestaña Órdenes. */
+  function viewOrder(orderId: string): void {
+    setView("orders");
+    setOrderFilter("all");
+    setSelectedOrder(orderId);
+  }
+
+  /** Cierra la ficha abierta (en móvil y tableta ocupa la pantalla). */
+  function closePanel(): void {
+    if (view === "supplies") setSelectedDebtor("");
+    else setSelectedOrder("");
+  }
+
   const selectedDebtorRecord = selectedDebtor ? knownDebtors[selectedDebtor] : undefined;
   const selectedOrderRecord = orders.find((order) => order.orderId === selectedOrder);
   const activeOrderForSupply = selectedDebtorRecord ? findActiveOrderForSupply(orders, selectedDebtorRecord.debtorId, selectedDebtorRecord.accountId) : undefined;
   const availableFilterOptions = getAdminFilterOptions(filterRecords, filters.area, filters.locality, filters.route, filters.supplyStatus);
-  const recentOrdersPage = getAdminOrderPage(orders, ordersPage);
+  const filteredOrders = orders.filter((order) => matchesAdminOrderFilter(order, orderFilter));
+  const recentOrdersPage = getAdminOrderPage(filteredOrders, ordersPage);
+  const unassignedOrders = orders.filter((order) => adminOrderGroup(order) === "unassigned").length;
+  const panelOpen = view === "supplies" ? Boolean(selectedDebtorRecord) : Boolean(selectedOrderRecord);
   const suppliesPageData = { items: debtors, page: suppliesPage, totalPages: Math.max(1, Math.ceil(debtorTotal / ADMIN_SUPPLIES_PAGE_SIZE)) };
 
   return (
     <div className="operations-app">
       <AppHeader
         role="admin"
-        title="Centro de control de órdenes de corte"
-        description="Busca suministros con mora, genera órdenes y asigna técnicos."
-        user={{ displayName: session.displayName ?? session.username, roleLabel: "Admin" }}
+        title="Órdenes de corte"
+        description=""
+        user={{ displayName: session.displayName ?? session.username, roleLabel: "Administrador", detail: `${auditTotal} trazas de auditoría` }}
         accountAction={reconciliation ? { label: "Operaciones por conciliar", detail: reconciliationCaseLabel(reconciliation.length), icon: <IconAlertTriangle />, onSelect: () => setReconciliationOpen(true) } : undefined}
         onLogout={onLogout}
         roleSwitch={roleSwitch ? { ...roleSwitch, disabled: roleSwitch.disabled || busy } : undefined}
@@ -435,46 +456,63 @@ export function OperationsApp({ authority, session, onLogout, roleSwitch }: Oper
 
       {message ? <Notification tone={messageTone} text={message} onDismiss={() => setMessage("")} /> : null}
 
-      <main className="operations-main">
-        <AdminOverview orders={orders} traceCount={auditTotal} />
-
-        <div className="operations-grid admin-workspace">
-          <DebtorSearchPanel
-            filters={filters}
-            availableFilterOptions={availableFilterOptions}
-            debtors={debtors}
-            totalDebtors={debtorTotal}
-            suppliesPageData={suppliesPageData}
-            selectedDebtor={selectedDebtor}
-            selectedDebtorIds={selectedDebtorIds}
-            loading={loading}
-            loadError={loadError}
-            searching={searching}
-            busy={busy}
-            onFiltersChange={setFilters}
-            onAreaChange={changeArea}
-            onSearch={search}
-            onClear={clearFilters}
-            onToggleAll={toggleAllDebtors}
-            onPrepareBatch={prepareBatch}
-            onSelectDebtor={selectDebtor}
-            onToggleDebtor={toggleDebtor}
-            onRetry={loadAdminData}
-            onSuppliesPageChange={changeSuppliesPage}
-          />
-
-          <section className="panel operations-orders selected-supply-panel" aria-labelledby="selected-supply-title">
-            {selectedDebtorRecord ? <SelectedSupplyPanel debtor={selectedDebtorRecord} activeOrder={activeOrderForSupply} busy={busy} onCreateOrder={openSingleOrderDialog} onViewOrder={(orderId) => setSelectedOrder(orderId)} /> : <EmptySupplyPanel />}
-            <RecentOrdersPreview orders={recentOrdersPage.items} totalOrders={orders.length} selectedOrderId={selectedOrder} page={recentOrdersPage.page} totalPages={recentOrdersPage.totalPages} onSelect={(orderId) => setSelectedOrder(orderId)} onPageChange={setOrdersPage} />
-          </section>
+      <main className="operations-main ops">
+        <div className="ops-tabs" role="tablist" aria-label="Vista">
+          <button id="ops-tab-supplies" className="ops-tab" type="button" role="tab" aria-selected={view === "supplies"} aria-controls="ops-view" onClick={() => setView("supplies")}>
+            Suministros<span className="ops-tab__count">{debtorTotal}</span>
+          </button>
+          <button id="ops-tab-orders" className="ops-tab" type="button" role="tab" aria-selected={view === "orders"} aria-controls="ops-view" onClick={() => setView("orders")}>
+            Órdenes<span className="ops-tab__count">{orders.length}</span>
+            {unassignedOrders ? <span className="ops-tab__alert">{unassignedOrders} sin asignar</span> : null}
+          </button>
         </div>
 
-         <div ref={orderDetailRef}><AdminOrderDetail order={selectedOrderRecord} onAssign={() => { if (selectedOrderRecord) setOrderAssignmentDialog(selectedOrderRecord); }} /></div>
-       </main>
-        {orderCreationDialog ? <OrderCreationModal dialog={orderCreationDialog} debtors={debtorRecordsFor(orderCreationDialog.debtorIds)} technicians={technicians} selectedTechnician={selectedTechnician} busy={busy} onTechnicianChange={setSelectedTechnician} onCancel={() => setOrderCreationDialog(undefined)} onConfirm={() => void confirmOrderCreation()} /> : null}
-        {orderAssignmentDialog ? <OrderAssignmentModal order={orderAssignmentDialog} technicians={technicians} selectedTechnician={selectedTechnician} busy={busy} onTechnicianChange={setSelectedTechnician} onCancel={() => setOrderAssignmentDialog(undefined)} onConfirm={() => void confirmOrderAssignment()} /> : null}
-        {reconciliationOpen && reconciliation ? <AdminReconciliation items={reconciliation} onClose={() => setReconciliationOpen(false)} /> : null}
-      </div>
+        <div id="ops-view" className={panelOpen ? "ops-layout ops-layout--panel-open" : "ops-layout"} role="tabpanel" aria-labelledby={view === "supplies" ? "ops-tab-supplies" : "ops-tab-orders"}>
+          <div className="ops-layout__main">
+            {view === "supplies" ? (
+              <DebtorSearchPanel
+                filters={filters}
+                availableFilterOptions={availableFilterOptions}
+                debtors={debtors}
+                totalDebtors={debtorTotal}
+                suppliesPageData={suppliesPageData}
+                selectedDebtor={selectedDebtor}
+                selectedDebtorIds={selectedDebtorIds}
+                loading={loading}
+                loadError={loadError}
+                searching={searching}
+                busy={busy}
+                onFiltersChange={setFilters}
+                onAreaChange={changeArea}
+                onSearch={search}
+                onClear={clearFilters}
+                onToggleAll={toggleAllDebtors}
+                onPrepareBatch={prepareBatch}
+                onSelectDebtor={selectDebtor}
+                onToggleDebtor={toggleDebtor}
+                onRetry={loadAdminData}
+                onSuppliesPageChange={changeSuppliesPage}
+              />
+            ) : (
+              <section className="ops-orders" aria-label="Órdenes">
+                <AdminOrderFilters orders={orders} value={orderFilter} onChange={changeOrderFilter} />
+                <RecentOrdersPreview orders={recentOrdersPage.items} totalOrders={filteredOrders.length} selectedOrderId={selectedOrder} page={recentOrdersPage.page} totalPages={recentOrdersPage.totalPages} onSelect={(orderId) => setSelectedOrder(orderId)} onPageChange={setOrdersPage} />
+              </section>
+            )}
+          </div>
+
+          <aside className="ops-layout__panel" aria-label={view === "supplies" ? "Ficha del suministro" : "Ficha de la orden"}>
+            {panelOpen ? <div className="ops-panel__bar"><button className="ops-panel__back" type="button" onClick={closePanel} aria-label={view === "supplies" ? "Volver a Suministros" : "Volver a Órdenes"}>‹ {view === "supplies" ? "Suministros" : "Órdenes"}</button></div> : null}
+            {view === "supplies"
+              ? selectedDebtorRecord ? <SelectedSupplyPanel debtor={selectedDebtorRecord} activeOrder={activeOrderForSupply} busy={busy} onCreateOrder={openSingleOrderDialog} onViewOrder={viewOrder} /> : <EmptySupplyPanel />
+              : selectedOrderRecord ? <AdminOrderDetail order={selectedOrderRecord} onAssign={() => setOrderAssignmentDialog(selectedOrderRecord)} /> : <AppStateCard tone="empty" layout="inline" className="ops-panel__empty" title="Elige una orden" description="Su ficha aparece aquí." />}
+          </aside>
+        </div>
+      </main>
+      {orderCreationDialog ? <OrderCreationModal dialog={orderCreationDialog} debtors={debtorRecordsFor(orderCreationDialog.debtorIds)} technicians={technicians} selectedTechnician={selectedTechnician} busy={busy} onTechnicianChange={setSelectedTechnician} onCancel={() => setOrderCreationDialog(undefined)} onConfirm={() => void confirmOrderCreation()} /> : null}
+      {orderAssignmentDialog ? <OrderAssignmentModal order={orderAssignmentDialog} technicians={technicians} selectedTechnician={selectedTechnician} busy={busy} onTechnicianChange={setSelectedTechnician} onCancel={() => setOrderAssignmentDialog(undefined)} onConfirm={() => void confirmOrderAssignment()} /> : null}
+      {reconciliationOpen && reconciliation ? <AdminReconciliation items={reconciliation} onClose={() => setReconciliationOpen(false)} /> : null}
+    </div>
   );
 }
 

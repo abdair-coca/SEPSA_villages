@@ -208,6 +208,8 @@ describe("administrative request ownership", () => {
     (render().find((node) => node.props.label === "Paginación de suministros")!.props.onPrevious as Function)();
     await settle();
     expect(render().find((node) => node.props.debtor === supplies[0])!.props.checked).toBe(true);
+    // Las órdenes viven en su propia pestaña.
+    (render().find((node) => node.props.id === "ops-tab-orders")!.props.onClick as Function)();
     const recent = render().find((node) => "totalOrders" in node.props)!;
     expect(recent.props.orders).toEqual(orders.slice(0, 4));
     expect(recent.props.totalPages).toBe(2);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NO_DATA_FILTER_VALUE, type DebtorRecord } from "../domain/types";
-import { filterOptions, getAdminFilterOptions } from "./filters";
+import { adminOrderGroup, filterOptions, getAdminFilterOptions, matchesAdminOrderFilter } from "./filters";
 
 describe("admin filter options", () => {
   const records = [
@@ -28,5 +28,23 @@ describe("admin filter options", () => {
 
   it("groups case and whitespace variants without changing first display value", () => {
     expect(filterOptions(["Betanzos", " BETANZOS ", "Betanzos"], "")).toEqual(["Betanzos"]);
+  });
+});
+
+describe("admin order groups", () => {
+  it("puts every order in exactly one group, with uncertain physical state first", () => {
+    expect(adminOrderGroup({ status: "GENERADO" })).toBe("unassigned");
+    expect(adminOrderGroup({ status: "GENERADO", assignedTechnicianId: "tech-1" })).toBe("assigned");
+    expect(adminOrderGroup({ status: "GENERADO", assignedTechnicianId: "tech-1", physicalStatus: "PHYSICAL_UNKNOWN" })).toBe("uncertain");
+    expect(adminOrderGroup({ status: "EJECUTADO", assignedTechnicianId: "tech-1" })).toBe("executed");
+    expect(adminOrderGroup({ status: "RECONEXIÓN" })).toBe("reconnected");
+    expect(adminOrderGroup({ status: "ANULADO" })).toBe("cancelled");
+  });
+
+  it("matches all orders with the all filter and only its group otherwise", () => {
+    const order = { status: "GENERADO" as const };
+    expect(matchesAdminOrderFilter(order, "all")).toBe(true);
+    expect(matchesAdminOrderFilter(order, "unassigned")).toBe(true);
+    expect(matchesAdminOrderFilter(order, "assigned")).toBe(false);
   });
 });

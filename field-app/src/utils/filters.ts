@@ -2,7 +2,7 @@
  * Opciones y coincidencia de filtros de búsqueda de suministros del administrador.
  * Los valores se comparan sin distinguir mayúsculas ni espacios repetidos; `NO_DATA_FILTER_VALUE` selecciona "Sin dato".
  */
-import { NO_DATA_FILTER_VALUE, type DebtorRecord } from "../domain/types";
+import { NO_DATA_FILTER_VALUE, type DebtorRecord, type WorkOrder } from "../domain/types";
 import type { DebtorFilterRecord } from "../ports/authority";
 
 export interface AdminFilterOption { value: string; label: string; }
@@ -55,4 +55,35 @@ function normalizeFilterValue(value: string): string {
 export function getMissingOrderCreationDebtorIds(debtorIds: readonly string[], debtors: readonly DebtorRecord[]): string[] {
   const availableDebtorIds = new Set(debtors.map((debtor) => debtor.debtorId));
   return debtorIds.filter((debtorId) => !availableDebtorIds.has(debtorId));
+}
+
+/** Grupo de una orden en la pestaña Órdenes del administrador. Cada orden cae en uno solo. */
+export type AdminOrderGroup = "unassigned" | "assigned" | "uncertain" | "executed" | "reconnected" | "cancelled";
+
+export type AdminOrderFilter = "all" | AdminOrderGroup;
+
+/** Filtros en el orden en que se muestran; `optional` solo aparece si tiene órdenes. */
+export const ADMIN_ORDER_FILTERS: readonly { value: AdminOrderFilter; label: string; optional?: boolean }[] = [
+  { value: "all", label: "Todas" },
+  { value: "unassigned", label: "Sin asignar" },
+  { value: "assigned", label: "Asignadas" },
+  { value: "uncertain", label: "Físico incierto", optional: true },
+  { value: "executed", label: "Ejecutadas" },
+  { value: "reconnected", label: "Reconectadas", optional: true },
+  { value: "cancelled", label: "Anuladas" },
+];
+
+type AdminOrderGroupInput = Pick<WorkOrder, "status"> & Partial<Pick<WorkOrder, "physicalStatus" | "assignedTechnicianId">>;
+
+/** El estado físico incierto manda sobre el estado de la orden: es lo que el administrador debe revisar primero. */
+export function adminOrderGroup(order: AdminOrderGroupInput): AdminOrderGroup {
+  if (order.physicalStatus === "PHYSICAL_UNKNOWN") return "uncertain";
+  if (order.status === "EJECUTADO") return "executed";
+  if (order.status === "RECONEXIÓN") return "reconnected";
+  if (order.status === "ANULADO") return "cancelled";
+  return order.assignedTechnicianId ? "assigned" : "unassigned";
+}
+
+export function matchesAdminOrderFilter(order: AdminOrderGroupInput, filter: AdminOrderFilter): boolean {
+  return filter === "all" || adminOrderGroup(order) === filter;
 }

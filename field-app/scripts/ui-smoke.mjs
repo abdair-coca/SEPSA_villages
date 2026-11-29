@@ -98,7 +98,7 @@ try {
   }
   await screenshot("admin-modal-1280");
   await evaluate(`document.querySelector('[role="dialog"] .primary-action').click()`);
-  await waitFor(`document.querySelector('[role="dialog"]') === null && document.querySelector('.order-index-item') !== null`);
+  await waitFor(`document.querySelector('[role="dialog"]') === null && Number(document.querySelector('#ops-tab-orders .ops-tab__count')?.textContent) > 0`);
   await logout();
   await viewport(390, 844);
   await login("camila.simulated", "SIMULATED-camila-003");
