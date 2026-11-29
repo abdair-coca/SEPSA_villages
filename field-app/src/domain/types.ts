@@ -125,8 +125,8 @@ export interface OperationalContext {
 }
 
 /**
- * Ubicación GPS de una captura. `UNAVAILABLE`/`BYPASSED` solo son válidos con `exceptionReason`
- * auditable; nunca se inventan coordenadas.
+ * Ubicación GPS de una captura. La única excepción válida es `BYPASSED` (`saltar_control_coordenadas`) con
+ * `exceptionReason` auditable; `UNAVAILABLE` no la reemplaza aunque traiga motivo. Nunca se inventan coordenadas.
  */
 export interface LocationCapture {
   latitude?: number;

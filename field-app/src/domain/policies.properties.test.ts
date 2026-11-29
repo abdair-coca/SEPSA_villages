@@ -311,9 +311,8 @@ describe("propiedades: captura de campo", () => {
   });
 
   // readings.md: "Debe indicar medidor, valor, unidad `kWh`, fecha y estado `CAPTURED`."
-  // Contraejemplo (seed -1386431173): lectura válida con recordedAt "" → "OK". El dominio no valida la fecha; la
-  // interfaz siempre la pone (CaptureForm.tsx) y el backend la exige al sincronizar.
-  it.skip("una lectura sin fecha se rechaza con METER_READING_REQUIRED", () => {
+  // Encontró el contraejemplo recordedAt "" (seed -1386431173), corregido en validateFieldCapture.
+  it("una lectura sin fecha se rechaza con METER_READING_REQUIRED", () => {
     fc.assert(fc.property(validCaptureArb, fc.constantFrom("", "   ", undefined), (capture, recordedAt) => {
       const reading = { ...capture.reading, recordedAt } as FieldCapture["reading"];
       expect(outcome(() => validateFieldCapture({ ...capture, reading }))).toBe("METER_READING_REQUIRED");
@@ -518,6 +517,13 @@ describe("propiedades: conectividad, coordenadas y permisos por rol", () => {
       expect(hasCadastralCoordinates(located)).toBe(finite(latitude) && finite(longitude));
     }));
     expect(hasCadastralCoordinates(undefined)).toBe(false);
+  });
+
+  it("permissionsForRole rechaza un rol que la app no conoce con ROLE_NOT_RECOGNIZED", () => {
+    const unknownRoleArb = fc.string().filter((role) => !ROLES.includes(role as Role));
+    fc.assert(fc.property(unknownRoleArb, (role) => {
+      expect(outcome(() => permissionsForRole(role as Role))).toBe("ROLE_NOT_RECOGNIZED");
+    }));
   });
 
   it("permissionsForRole devuelve el oráculo de cada rol en una copia que no altera el rol (exhaustivo)", () => {

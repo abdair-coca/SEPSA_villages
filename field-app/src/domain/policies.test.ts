@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createDemoPackage } from "../bootstrap/simulated-runtime";
 import {
   assertAssignedOrder,
+  permissionsForRole,
   assertCan,
   assertCutEligible,
   assertHistoricalOperationImmutable,
@@ -220,5 +221,30 @@ describe("adversarial review regressions", () => {
     const order = { ...generatedOrder, status: "EJECUTADO" as const, physicalStatus: "CONFIRMED" as const };
     expect(cutCompletionOutcome(false, order)).toBeUndefined();
     expect(cutCompletionOutcome(true, order)).toBe("confirmed");
+  });
+});
+
+/** Regresiones de la segunda pasada de /fortalecer-tests (D038). */
+describe("second hardening pass regressions", () => {
+  const code = (value: string) => expect.objectContaining({ code: value });
+
+  // readings.md: "Debe indicar medidor, valor, unidad `kWh`, fecha y estado `CAPTURED`."
+  it("rejects a final reading without a date", () => {
+    for (const recordedAt of ["", "   ", undefined]) {
+      const reading = { ...validFieldCapture.reading, recordedAt } as FieldCapture["reading"];
+      expect(() => validateFieldCapture({ ...validFieldCapture, reading })).toThrowError(code("METER_READING_REQUIRED"));
+    }
+  });
+
+  // RULES.md: "Roles: `ADMIN` gestiona el piloto; `TECHNICIAN` consulta y opera solo órdenes asignadas a su identidad."
+  it("rejects an unknown role from the backend with ROLE_NOT_RECOGNIZED instead of a TypeError", () => {
+    expect(() => permissionsForRole("SUPERVISOR" as Session["role"])).toThrowError(code("ROLE_NOT_RECOGNIZED"));
+  });
+
+  // readings.md: "Si no se puede capturar GPS o foto, solo se permite la excepción controlada con motivo no vacío."
+  it("accepts only the BYPASSED GPS exception, never UNAVAILABLE", () => {
+    const unavailable = { recordedAt: "2026-09-11T10:00:00.000Z", status: "UNAVAILABLE" as const, exceptionReason: "sin señal" };
+    expect(() => validateFieldCapture({ ...validFieldCapture, location: unavailable })).toThrowError(code("GPS_REQUIRED"));
+    expect(() => validateFieldCapture({ ...validFieldCapture, location: { ...unavailable, status: "BYPASSED" } })).not.toThrow();
   });
 });

@@ -26,7 +26,9 @@ const ROLE_PERMISSIONS: Record<Role, AuthorizedAction[]> = {
   TECHNICIAN: ["DOWNLOAD_ASSIGNED", "SYNC_OPERATION"],
 };
 
+/** Permisos del rol. Un rol que la app no conoce (p. ej. uno nuevo del backend) se rechaza con `ROLE_NOT_RECOGNIZED`. */
 export function permissionsForRole(role: Role): AuthorizedAction[] {
+  assertRecognizedRole(role);
   return [...ROLE_PERMISSIONS[role]];
 }
 
@@ -92,7 +94,8 @@ export function validateFieldCapture(capture: FieldCapture | undefined, expected
   if (!capture.reading) {
     throw new DomainError("La lectura final del medidor es obligatoria.", "METER_READING_REQUIRED");
   }
-  if (capture.reading.status !== "CAPTURED" || !Number.isFinite(capture.reading.value) || (capture.reading.value ?? 0) < 0) {
+  // readings.md: la lectura "debe indicar medidor, valor, unidad `kWh`, fecha y estado `CAPTURED`".
+  if (capture.reading.status !== "CAPTURED" || !Number.isFinite(capture.reading.value) || (capture.reading.value ?? 0) < 0 || !capture.reading.recordedAt?.trim()) {
     throw new DomainError("La lectura final del medidor es obligatoria.", "METER_READING_REQUIRED");
   }
   if (!capture.reading.meterId.trim() || capture.reading.unit !== "kWh") {
