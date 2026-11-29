@@ -2,8 +2,6 @@
  * Formato de valores para mostrar: fechas, montos, identificadores, coordenadas y textos largos.
  * Un dato ausente se muestra como ausente; nunca se reemplaza por cero ni por otro valor.
  */
-import type { ActivityEntry } from "../state/store";
-import { activityDetail, activityException, activityLabel } from "./labels";
 
 export function displayValue(value?: string | number): string | number {
   return value === undefined || value === "" ? "Dato no disponible" : value;
@@ -58,40 +56,6 @@ export function shortHash(hash?: string): string {
 export function shortTechnicalId(value: string): string {
   if (value.length <= 18) return value;
   return `${value.slice(0, 9)}…${value.slice(-4)}`;
-}
-
-export function splitReviewText(value: string, maxLength = 120): string[] {
-  const chunks: string[] = [];
-  let remaining = value;
-  while (remaining.length > maxLength) {
-    let splitAt = remaining.lastIndexOf(" ", maxLength);
-    if (splitAt <= 0) splitAt = maxLength;
-    chunks.push(remaining.slice(0, splitAt));
-    remaining = remaining.slice(splitAt);
-  }
-  if (remaining || chunks.length === 0) chunks.push(remaining);
-  return chunks;
-}
-
-export function orderActivityReviewPages(entries: readonly ActivityEntry[]): Array<{ title: string; text: string }> {
-  return entries.flatMap((entry) => {
-    const pages: Array<{ title: string; text: string }> = [];
-    const appendText = (title: string, text: string) => {
-      const chunks = splitReviewText(text);
-      chunks.forEach((chunk, index) => pages.push({
-        title: chunks.length > 1 ? `${title} · parte ${index + 1} de ${chunks.length}` : title,
-        text: chunk,
-      }));
-    };
-    const kind = activityLabel(entry.record.kind);
-    appendText(kind, `${formatDate(entry.record.recordedAt)} · ${activityDetail(entry.record)}`);
-    const exception = activityException(entry.record);
-    if (exception) appendText("Excepción", exception);
-    entry.evidence.forEach((evidence, index) => {
-      appendText(`Evidencia ${index + 1}`, `${evidence.mimeType} · ${evidence.width} × ${evidence.height} · Guardada localmente · SHA-256 ${evidence.contentHash}`);
-    });
-    return pages;
-  });
 }
 
 export function formatAdminCoordinates(latitude?: number, longitude?: number): string | undefined { return latitude !== undefined && longitude !== undefined ? `${latitude.toFixed(6)}, ${longitude.toFixed(6)}` : undefined; }

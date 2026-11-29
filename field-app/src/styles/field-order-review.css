@@ -1,0 +1,368 @@
+/* Técnico · detalle de orden en móvil (MobileOrderReview). Fuente única de sus estilos; escritorio usa order-detail-legacy. */
+.field-app .order-review-mobile {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .field-app .order-detail-legacy {
+    display: none;
+  }
+
+  /* Pantalla de app: cabecera fija, contenido con scroll y acciones fijas sobre la navegación inferior. */
+  .field-app:has(.order-review-mobile:not([hidden])) {
+    display: flex;
+    height: calc(100dvh - 64px - env(safe-area-inset-bottom));
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .field-app:has(.order-review-mobile:not([hidden])) .app-header.app-shell[data-shell="shared"] {
+    flex: 0 0 auto;
+    padding-bottom: 0;
+  }
+
+  .field-app:has(.order-review-mobile:not([hidden])) .identity-block {
+    display: none;
+  }
+
+  .field-app:has(.order-review-mobile:not([hidden])) .workbench {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    padding: 0;
+  }
+
+  .field-app .detail-panel--fullscreen:has(.order-review-mobile:not([hidden])) {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .field-app .order-review-mobile:not([hidden]) {
+    display: flex;
+    min-height: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+}
+
+.field-app .review__toolbar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-4) var(--space-16) 0 var(--space-4);
+}
+
+.field-app .review__back {
+  display: inline-flex;
+  min-height: var(--control-height);
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-8);
+  color: var(--ink);
+  background: transparent;
+  font-size: var(--text-control);
+  line-height: var(--text-control-line);
+  font-weight: 600;
+}
+
+.field-app .review__back span {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.field-app .review__back:hover {
+  background: var(--sepsa-neutral-soft);
+}
+
+.field-app .review__identity {
+  flex: 0 0 auto;
+  padding: var(--space-4) var(--space-16) var(--space-12);
+}
+
+.field-app .review__identity h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+.field-app .review__identity p {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+/* Pestañas como control segmentado. */
+.field-app .review__tabs {
+  display: grid;
+  flex: 0 0 auto;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-2);
+  margin: 0 var(--space-16);
+  padding: var(--space-2);
+  border-radius: var(--radius-12);
+  background: var(--sepsa-neutral-soft);
+}
+
+.field-app .review__tabs button {
+  min-height: var(--control-height);
+  padding: 0 var(--space-8);
+  border: 0;
+  border-radius: var(--radius-8);
+  color: var(--muted);
+  background: transparent;
+  font-size: var(--text-control);
+  line-height: var(--text-control-line);
+  font-weight: 600;
+}
+
+.field-app .review__tabs button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgba(23, 32, 51, .1);
+}
+
+.field-app .review__tabs button:focus-visible,
+.field-app .review__back:focus-visible,
+.field-app .review__link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field-app .review__content {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-16);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.field-app .review__screen {
+  display: grid;
+  gap: var(--space-12);
+  animation: review-enter var(--motion-enter) var(--ease-field) both;
+}
+
+@keyframes review-enter {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+.field-app .review__screen h3 {
+  margin: var(--space-8) 0 0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.field-app .review__screen h3:first-child {
+  margin-top: 0;
+}
+
+.field-app .review__alert {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid;
+  border-radius: var(--radius-12);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .review__alert--cancelled {
+  border-color: color-mix(in srgb, var(--sepsa-red) 30%, transparent);
+  color: var(--ink);
+  background: var(--sepsa-red-soft);
+}
+
+.field-app .review__alert--cancelled strong {
+  color: var(--sepsa-red);
+}
+
+.field-app .review__alert--unknown {
+  border-color: color-mix(in srgb, var(--sepsa-yellow) 45%, transparent);
+  color: var(--ink);
+  background: var(--sepsa-yellow-soft);
+}
+
+.field-app .review__facts,
+.field-app .review__data {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-16) var(--space-12);
+  margin: 0;
+  padding: var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--paper);
+}
+
+.field-app .review__fact--wide {
+  grid-column: 1 / -1;
+}
+
+.field-app .review__facts dt,
+.field-app .review__data dt {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+}
+
+.field-app .review__facts dd,
+.field-app .review__data dd {
+  margin: var(--space-2) 0 0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.field-app .review__data dd {
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .review__facts .review__address {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+}
+
+.field-app .review__address svg {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  color: var(--accent);
+}
+
+.field-app .review__facts .review__debt {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+}
+
+.field-app .review__facts .review__meta {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 500;
+}
+
+.field-app .review__kardex {
+  display: grid;
+  margin: 0;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--paper);
+  list-style: none;
+}
+
+.field-app .review__kardex li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-12);
+  padding: var(--space-12) 0;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .review__kardex li + li {
+  border-top: 1px solid var(--line);
+}
+
+.field-app .review__kardex li strong {
+  grid-row: span 2;
+  align-self: center;
+  color: var(--ink);
+}
+
+.field-app .review__kardex li span:last-child {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+}
+
+.field-app .review__empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .review__screen--map .field-map-canvas {
+  height: 320px;
+}
+
+.field-app .review__map-address {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .review__map-address span {
+  color: var(--muted);
+}
+
+/* Acciones fijas al pie de la ficha. */
+.field-app .review__actions {
+  display: grid;
+  flex: 0 0 auto;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.field-app .review__actions .primary-action,
+.field-app .review__actions .secondary-action {
+  justify-content: center;
+  gap: var(--space-8);
+  width: 100%;
+  border-radius: var(--radius-8);
+}
+
+.field-app .review__actions .secondary-action {
+  min-height: var(--control-height);
+  font-size: var(--text-control);
+  line-height: var(--text-control-line);
+}
+
+.field-app .review__link {
+  min-height: var(--control-height);
+  border: 0;
+  color: var(--accent);
+  background: transparent;
+  font-size: var(--text-control);
+  line-height: var(--text-control-line);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-app .review__screen {
+    animation: none;
+  }
+}

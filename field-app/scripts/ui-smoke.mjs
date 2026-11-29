@@ -156,7 +156,7 @@ try {
   await screenshot("detail-390");
   if (!baseline) {
     await evaluate(`window.__gpsCallbacks = []; navigator.geolocation.getCurrentPosition = (success, error, options) => window.__gpsCallbacks.push({success, error, options})`);
-    await click('.order-review-mobile .order-review-actions .primary-action');
+    await click('.review__actions .primary-action');
     await waitFor(`document.querySelector('.capture-wizard input[type=number]') !== null`);
     await setInput(".capture-wizard input[type=number]", "125");
     await click(".capture-wizard__footer .primary-action");

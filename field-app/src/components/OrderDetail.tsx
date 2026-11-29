@@ -15,8 +15,7 @@ import { AppModal } from "./common/Modal";
 import { CaptureForm } from "./CaptureForm";
 import { isManualVisitAllowed, hasCadastralCoordinates } from "../domain/policies";
 import { activityLabel, activityDetail, activityException, orderStatusLabel, fieldOrderStatusLabel, physicalStatusLabel, orderStatusTone, syncStatusLabel } from "../utils/labels";
-import { displayValue, formatDebt, formatDate, shortHash, shortTechnicalId, orderActivityReviewPages } from "../utils/format";
-import { paginateReviewFields } from "../utils/pagination";
+import { displayValue, formatDebt, formatDate, shortHash, shortTechnicalId } from "../utils/format";
 
 export type OrderReviewView = "review" | "details" | "map" | "activity";
 
@@ -44,7 +43,6 @@ export function OrderDetail({
   const [actionCompletion, setActionCompletion] = useState<ActionResult>();
   const [serverRecordOpen, setServerRecordOpen] = useState(false);
   const [mobileView, setMobileView] = useState<OrderReviewView>("review");
-  const [kardexIndex, setKardexIndex] = useState(0);
   // Corte o reconexión de esta orden que quedó incierto y que el técnico puede verificar con el servidor.
   const unresolvedOperation = state.activity.map((entry) => entry.record).find((record): record is OperationRecord => record.orderId === order.orderId && record.kind !== "VISIT" && record.physicalStatus === "PHYSICAL_UNKNOWN");
   const verifyUnresolved = () => {
@@ -55,8 +53,6 @@ export function OrderDetail({
     <button type="button" className="secondary-action" disabled={Boolean(state.busyAction)} onClick={verifyUnresolved}>Verificar con servidor</button>
     <NewAuthorizationAction record={unresolvedOperation} busy={Boolean(state.busyAction)} onConfirm={() => void store.retryWithNewAuthorization(unresolvedOperation.operationId)} />
   </> : null;
-  const [detailsPageIndex, setDetailsPageIndex] = useState(0);
-  const [activityPageIndex, setActivityPageIndex] = useState(0);
   const isCancelled = order.status === "ANULADO";
   const canCut = order.status === "GENERADO" && order.physicalStatus === "NONE";
   const canRegisterVisit = isManualVisitAllowed(order);
@@ -66,9 +62,6 @@ export function OrderDetail({
 
   useEffect(() => {
     setMobileView("review");
-    setKardexIndex(0);
-    setDetailsPageIndex(0);
-    setActivityPageIndex(0);
   }, [order.orderId]);
 
   useEffect(() => {
@@ -91,19 +84,13 @@ export function OrderDetail({
         onCut={() => setDraft("CUT")}
         onVisit={() => setDraft("VISIT")}
         onReconnect={() => setDraft("RECONNECTION")}
-        kardexIndex={kardexIndex}
-        onKardexIndexChange={setKardexIndex}
-        detailsPageIndex={detailsPageIndex}
-        onDetailsPageIndexChange={setDetailsPageIndex}
-        activityPageIndex={activityPageIndex}
-        onActivityPageIndexChange={setActivityPageIndex}
         hidden={Boolean(draft)}
         uncertainActions={uncertainActions}
         onOpenServerRecord={serverRecord ? () => setServerRecordOpen(true) : undefined}
       />
       <div className="order-detail-legacy">
         <div className="detail-navigation-bar">
-          <button type="button" className="btn-back" onClick={onBack}>← Volver a la bandeja de órdenes</button>
+          <button type="button" className="btn-back" onClick={onBack} aria-label="Volver a Mis órdenes"><span aria-hidden="true">‹</span> Mis órdenes</button>
         </div>
 
         {isCancelled ? (
@@ -114,9 +101,8 @@ export function OrderDetail({
 
         <header className="order-detail-header">
           <div className="order-detail-header__identity">
-            <span className="eyebrow">ORDEN ACTUAL</span>
-            <h2>Cuenta / suministro {order.context?.accountId || order.accountId || "Cuenta no disponible"} · Medidor {order.context?.meterId || "Medidor no disponible"}</h2>
-            <p>{order.context?.customerName || order.orderId}</p>
+            <h2>{order.context?.customerName || "Cliente no disponible"}</h2>
+            <p>Cuenta {order.context?.accountId || order.accountId || "no disponible"} · Medidor {order.context?.meterId || "no disponible"}</p>
           </div>
           <div className="order-detail-header__status">
             <span className={`status-badge order-status-label status-badge--${orderStatusTone(order)}`}>
@@ -149,15 +135,12 @@ export function OrderDetail({
           </div>
         ) : null}
 
-        {order.context ? <OperationalContext context={order.context} /> : <div className="context-missing">Contexto operativo no disponible en este paquete.</div>}
-        <ActivityPanel entries={state.activity.filter((entry) => entry.record.orderId === order.orderId)} />
-
         <div className="order-detail-actions">
           {canCut ? (
             <button className="primary-action" disabled={Boolean(state.busyAction)} onClick={() => setDraft("CUT")}>
               <IconScissors />
               Registrar corte
-              <span aria-hidden="true">→</span>
+
             </button>
           ) : null}
           <div className="order-detail-actions__secondary">
@@ -165,7 +148,7 @@ export function OrderDetail({
             {canRegisterVisit ? (
               <button className={canCut ? "secondary-action" : "primary-action"} disabled={Boolean(state.busyAction)} onClick={() => setDraft("VISIT")}>
                 Registrar visita
-                <span aria-hidden="true">→</span>
+
               </button>
             ) : null}
             {locationHref ? (
@@ -175,11 +158,14 @@ export function OrderDetail({
             )}
             {enableReconnection && order.status === "EJECUTADO" && order.physicalStatus === "CONFIRMED" ? (
               <button className="secondary-action" disabled={Boolean(state.busyAction)} onClick={() => setDraft("RECONNECTION")}>
-                Preparar reconexión <span aria-hidden="true">→</span>
+                Preparar reconexión
               </button>
             ) : null}
           </div>
         </div>
+        {order.context ? <OperationalContext context={order.context} /> : <div className="context-missing">Contexto operativo no disponible en este paquete.</div>}
+        <ActivityPanel entries={state.activity.filter((entry) => entry.record.orderId === order.orderId)} />
+
       </div>
 
       {draft ? (
@@ -254,8 +240,7 @@ function completionDialogContent(result: ActionResult): { title: string; message
 
 function MobileOrderReview({
   order, mode, entries, view, onViewChange, onBack, canCut, canRegisterVisit, canReconnect, busy,
-  onCut, onVisit, onReconnect, kardexIndex, onKardexIndexChange, detailsPageIndex, onDetailsPageIndexChange,
-  activityPageIndex, onActivityPageIndexChange, hidden, uncertainActions, onOpenServerRecord,
+  onCut, onVisit, onReconnect, hidden, uncertainActions, onOpenServerRecord,
 }: {
   order: WorkOrder;
   mode: ConnectivityMode;
@@ -270,82 +255,97 @@ function MobileOrderReview({
   onCut: () => void;
   onVisit: () => void;
   onReconnect: () => void;
-  kardexIndex: number;
-  onKardexIndexChange: (index: number) => void;
-  detailsPageIndex: number;
-  onDetailsPageIndexChange: (index: number) => void;
-  activityPageIndex: number;
-  onActivityPageIndexChange: (index: number) => void;
   hidden: boolean;
   uncertainActions?: ReactNode;
   onOpenServerRecord?: () => void;
 }) {
   const context = order.context;
   const kardex = context?.kardex ?? [];
-  const currentKardex = kardex[kardexIndex];
-  const activityPages = orderActivityReviewPages(entries);
-  const currentActivityPage = activityPages[activityPageIndex];
-  const status = fieldOrderStatusLabel(order);
-  const debt = formatDebt(context?.debtCents);
-  const account = context?.accountId || order.accountId;
-  const meter = context?.meterId;
   const detailFields = context ? [
-    { label: "Referencia", value: context.references },
     { label: "Ruta", value: context.route },
     { label: "Circuito", value: context.circuit },
     { label: "Localidad", value: context.locality },
     { label: "Estado del suministro", value: context.supplyStatus === "A" ? "Activo" : context.supplyStatus },
-    { label: "Actualización", value: formatDate(context.updatedAt) },
+    { label: "Suministro", value: context.supplyId },
+    { label: "Medidor", value: [context.meterId, context.meterBrand].filter(Boolean).join(" · ") || undefined },
     { label: "Tarifa", value: context.tariff },
+    { label: "Actualización", value: formatDate(context.updatedAt) },
     { label: "Coordenadas", value: hasCadastralCoordinates(context) ? `${context.cadastralLatitude!.toFixed(6)}, ${context.cadastralLongitude!.toFixed(6)}` : undefined },
   ] : [];
-  const detailPages = paginateReviewFields(detailFields);
-  const detailsPageCount = detailPages.length;
-  const showKardex = detailsPageIndex === detailsPageCount;
-  const detailPageLabel = showKardex ? "Kardex" : `Datos ${detailsPageIndex + 1} de ${detailsPageCount}`;
 
   return (
-    <section className="order-review-mobile" aria-label="Revisión de orden" hidden={hidden}>
-      <div className="order-review-toolbar"><button type="button" className="order-review-back" onClick={onBack}>← Volver</button><span>Orden {shortTechnicalId(order.orderId)}</span></div>
-      <nav className="order-review-navigation" aria-label="Vistas de la orden">
+    <section className="order-review-mobile review" aria-label="Revisión de orden" hidden={hidden}>
+      <div className="review__toolbar">
+        <button type="button" className="review__back" onClick={onBack} aria-label="Volver a Mis órdenes"><span aria-hidden="true">‹</span> Mis órdenes</button>
+        <span className={`status-badge order-status-label status-badge--${orderStatusTone(order)}`}>{fieldOrderStatusLabel(order)}</span>
+      </div>
+      <header className="review__identity">
+        <h2>{displayValue(context?.customerName)}</h2>
+        <p>Cuenta {displayValue(context?.accountId || order.accountId)} · Medidor {displayValue(context?.meterId)}</p>
+      </header>
+      <nav className="review__tabs" aria-label="Vistas de la orden">
         {([ ["review", "Resumen"], ["details", "Datos"], ["map", "Mapa"], ["activity", "Actividad"] ] as const).filter(([target]) => target !== "activity" || entries.length > 0).map(([target, label]) => (
           <button key={target} type="button" aria-pressed={view === target} onClick={() => onViewChange(target)}>{label}{target === "activity" && entries.length ? ` ${entries.length}` : ""}</button>
         ))}
       </nav>
 
-      {view === "review" ? (
-        <div className="order-review-screen order-review-screen--summary" role="region" aria-label="Resumen prioritario de la orden">
-          <header className="order-review-identity"><h2>Cuenta {displayValue(account)} · Medidor {displayValue(meter)}</h2><p>{displayValue(context?.customerName)}</p></header>
-          {order.status === "ANULADO" ? <div className="order-review-alert order-review-alert--cancelled" role="alert"><strong>Corte bloqueado</strong><span>La orden fue anulada administrativamente. No registrar corte ni visita.</span></div> : null}
-          {order.physicalStatus === "PHYSICAL_UNKNOWN" ? <div className="order-review-alert order-review-alert--unknown" role="alert"><strong>No repetir acción</strong><span>{uncertainActions ? "Verifique con el servidor." : "Revisión humana requerida."}</span>{uncertainActions}</div> : null}
-          <div className="order-review-facts">
-            <div className="order-review-fact order-review-fact--address"><span>Dirección</span><strong>{displayValue(context?.address)}</strong></div>
-            <div className="order-review-fact"><span>Deuda</span><strong className="order-review-debt">{displayValue(debt)}</strong><small>{context?.monthsPending === undefined ? "Dato no disponible" : `${context.monthsPending} facturas pendientes`}</small></div>
-            <div className="order-review-fact"><span>Estado</span><strong>{status}</strong>{order.physicalStatus !== "NONE" ? <small>Físico: {physicalStatusLabel(order.physicalStatus)}</small> : null}</div>
+      <div className="review__content">
+        {view === "review" ? (
+          <div className="review__screen" role="region" aria-label="Resumen prioritario de la orden">
+            {order.status === "ANULADO" ? <div className="review__alert review__alert--cancelled" role="alert"><strong>Corte bloqueado</strong><span>La orden fue anulada administrativamente. No registrar corte ni visita.</span></div> : null}
+            {order.physicalStatus === "PHYSICAL_UNKNOWN" ? <div className="review__alert review__alert--unknown" role="alert"><strong>No repetir acción</strong><span>{uncertainActions ? "Verifique con el servidor." : "Revisión humana requerida."}</span>{uncertainActions}</div> : null}
+            <dl className="review__facts">
+              <div className="review__fact review__fact--wide">
+                <dt>Dirección</dt>
+                <dd className="review__address"><IconPin /><span>{displayValue(context?.address)}</span></dd>
+                {context?.references ? <dd className="review__meta">{context.references}</dd> : null}
+              </div>
+              <div className="review__fact">
+                <dt>Deuda</dt>
+                <dd className="review__debt">{displayValue(formatDebt(context?.debtCents))}</dd>
+                <dd className="review__meta">{context?.monthsPending === undefined ? "Dato no disponible" : `${context.monthsPending} facturas pendientes`}</dd>
+              </div>
+              <div className="review__fact">
+                <dt>Ruta</dt>
+                <dd>{displayValue(context?.route)}</dd>
+                <dd className="review__meta">{displayValue(context?.locality)}</dd>
+              </div>
+              {order.physicalStatus !== "NONE" ? <div className="review__fact review__fact--wide"><dt>Estado físico</dt><dd>{physicalStatusLabel(order.physicalStatus)}</dd></div> : null}
+            </dl>
           </div>
-          <div className="order-review-actions">
-            {canCut ? <button type="button" className="primary-action" disabled={busy} onClick={onCut}><IconScissors />Registrar corte</button> : null}
-            {canReconnect ? <button type="button" className="primary-action" disabled={busy} onClick={onReconnect}>Preparar reconexión</button> : null}
-            {canRegisterVisit && canCut ? <button type="button" className="order-review-secondary-action" disabled={busy} onClick={onVisit}>Registrar visita</button> : null}
-            {onOpenServerRecord ? <button type="button" className="order-review-secondary-action" onClick={onOpenServerRecord}>Ver registro del servidor</button> : null}
-            {!canCut && !canReconnect && !canRegisterVisit ? <p className="order-review-no-action">Sin acciones disponibles para este estado.</p> : null}
-          </div>
-        </div>
-      ) : null}
+        ) : null}
 
-      {view === "details" ? (
-        <section className="order-review-screen order-review-screen--details" aria-label="Datos secundarios de la orden">
-          <h2>Datos del suministro</h2>
-          {context ? <>
-            {!showKardex ? <div className="order-review-detail-grid">{detailPages[detailsPageIndex]?.map((field) => <ReviewData key={field.label} label={field.label} value={field.value} />)}</div> : null}
-            {showKardex ? <section className="order-review-kardex" aria-label="Kardex de deuda"><div><strong>Kardex</strong><span>{kardex.length ? `${kardexIndex + 1} de ${kardex.length}` : "No disponible"}</span></div>{currentKardex ? <p>{currentKardex.period} · {formatDebt(currentKardex.amountCents) ?? "Dato no disponible"} · {currentKardex.daysLate ?? "Dato no disponible"} días mora</p> : <p>Historial no disponible en paquete local.</p>}{kardex.length > 1 ? <div className="order-review-pager"><button type="button" disabled={kardexIndex <= 0} onClick={() => onKardexIndexChange(kardexIndex - 1)}>Anterior</button><button type="button" disabled={kardexIndex >= kardex.length - 1} onClick={() => onKardexIndexChange(kardexIndex + 1)}>Siguiente</button></div> : null}</section> : null}
-            <div className="order-review-pager" role="group" aria-label="Páginas de datos"><button type="button" disabled={detailsPageIndex <= 0} onClick={() => onDetailsPageIndexChange(detailsPageIndex - 1)}>Anterior</button><span>{detailPageLabel}</span><button type="button" disabled={detailsPageIndex >= detailsPageCount} onClick={() => onDetailsPageIndexChange(detailsPageIndex + 1)}>Siguiente</button></div>
-          </> : <p className="order-review-no-action">Datos operativos no disponibles en este paquete local.</p>}
-        </section>
-      ) : null}
+        {view === "details" ? (
+          <section className="review__screen" aria-label="Datos secundarios de la orden">
+            {context ? <>
+              <h3>Datos del suministro</h3>
+              <dl className="review__data">{detailFields.map((field) => <div key={field.label}><dt>{field.label}</dt><dd>{displayValue(field.value)}</dd></div>)}</dl>
+              <h3>Kardex</h3>
+              {kardex.length ? (
+                <ul className="review__kardex">
+                  {kardex.map((entry) => <li key={entry.entryId}><span>{entry.period}</span><strong>{formatDebt(entry.amountCents) ?? "Dato no disponible"}</strong><span>{entry.daysLate === undefined ? "Mora sin dato" : `${entry.daysLate} días de mora`}</span></li>)}
+                </ul>
+              ) : <p className="review__empty">Historial no disponible en paquete local.</p>}
+            </> : <p className="review__empty">Datos operativos no disponibles en este paquete local.</p>}
+            <h3>Identificadores</h3>
+            <dl className="review__data">
+              <div><dt>Orden</dt><dd>{shortTechnicalId(order.orderId)}</dd></div>
+              <div><dt>CUC</dt><dd>{displayValue(order.cuc ? shortTechnicalId(order.cuc) : undefined)}</dd></div>
+            </dl>
+          </section>
+        ) : null}
 
-      {view === "map" ? <OrderReviewMap order={order} mode={mode} onViewChange={onViewChange} /> : null}
-      {view === "activity" && activityPages.length > 0 ? <section className="order-review-screen order-review-screen--activity" aria-label="Actividad de la orden"><article className="order-review-activity-page" aria-live="polite"><h3>{currentActivityPage?.title}</h3><p>{currentActivityPage?.text}</p></article>{activityPages.length > 1 ? <div className="order-review-pager"><button type="button" disabled={activityPageIndex <= 0} onClick={() => onActivityPageIndexChange(activityPageIndex - 1)}>Anterior</button><span>{activityPageIndex + 1} de {activityPages.length}</span><button type="button" disabled={activityPageIndex >= activityPages.length - 1} onClick={() => onActivityPageIndexChange(activityPageIndex + 1)}>Siguiente</button></div> : null}</section> : null}
+        {view === "map" ? <OrderReviewMap order={order} mode={mode} onViewChange={onViewChange} /> : null}
+        {view === "activity" && entries.length > 0 ? <section className="review__screen" aria-label="Actividad de la orden"><ActivityEntryList entries={entries} /></section> : null}
+      </div>
+
+      <div className="order-review-actions review__actions">
+        {canCut ? <button type="button" className="primary-action" disabled={busy} onClick={onCut}><IconScissors />Registrar corte</button> : null}
+        {canReconnect ? <button type="button" className="primary-action" disabled={busy} onClick={onReconnect}>Preparar reconexión</button> : null}
+        {canRegisterVisit && canCut ? <button type="button" className="secondary-action" disabled={busy} onClick={onVisit}>Registrar visita</button> : null}
+        {onOpenServerRecord ? <button type="button" className="review__link" onClick={onOpenServerRecord}>Ver registro del servidor</button> : null}
+        {!canCut && !canReconnect && !canRegisterVisit ? <p className="review__empty">Sin acciones disponibles para este estado.</p> : null}
+      </div>
     </section>
   );
 }
@@ -354,21 +354,17 @@ export function OrderReviewMap({ order, mode, onViewChange }: { order: WorkOrder
   const context = order.context;
   const hasCoordinates = hasCadastralCoordinates(context);
   return (
-    <section className="order-review-screen order-review-screen--map" aria-label="Mapa de ubicación">
-      <div className="order-review-map-address"><strong>{displayValue(context?.address)}</strong><span>{displayValue(context?.references)}</span></div>
+    <section className="review__screen review__screen--map" aria-label="Mapa de ubicación">
+      <div className="review__map-address"><strong>{displayValue(context?.address)}</strong><span>{displayValue(context?.references)}</span></div>
       {hasCoordinates ? <FieldMap orders={[order]} selectedOrderId={order.orderId} onSelectOrder={() => onViewChange("details")} mode={mode} /> : <div className="field-map-container field-map-container--empty" role="group" aria-label="Ubicación de esta orden no disponible"><div className="field-map-empty" role="status"><IconMap /><strong>Ubicación de esta orden no disponible</strong></div></div>}
     </section>
   );
 }
 
-function ReviewData({ label, value }: { label: string; value?: string }) {
-  return <div className="order-review-fact"><span>{label}</span><strong>{displayValue(value)}</strong></div>;
-}
-
 function OperationalContext({ context }: { context: NonNullable<WorkOrder["context"]> }) {
   return (
     <section className="order-detail-context" aria-label="Cliente y suministro">
-      <div className="order-detail-section-heading"><div><span className="eyebrow">DATOS PARA TRABAJAR</span><h3>Cliente y suministro</h3></div><span className="context-source">Actualizado {formatDate(context.updatedAt)}</span></div>
+      <div className="order-detail-section-heading"><div><h3>Cliente y suministro</h3></div><span className="context-source">Actualizado {formatDate(context.updatedAt)}</span></div>
       <div className="detail-location"><IconPin /><div><span>Dirección</span><strong>{context.address || "Dato no disponible"}</strong><small>{context.references || "Sin referencia adicional"}</small></div></div>
       <div className="detail-debt"><div><span>Deuda de referencia</span><strong>{formatDebt(context.debtCents) ?? "Dato no disponible"}</strong></div><span>{context.monthsPending} facturas pendientes</span></div>
       <div className="context-grid"><div className="data-point"><span>Cuenta / suministro</span><strong>{context.accountId || "Dato no disponible"} · {context.supplyId || "Dato no disponible"}</strong></div><div className="data-point"><span>Medidor</span><strong>{context.meterId || "Dato no disponible"}{context.meterBrand ? ` · ${context.meterBrand}` : ""}</strong></div><div className="data-point"><span>Ruta / circuito</span><strong>{context.route || "Dato no disponible"} · {context.circuit || "Dato no disponible"}</strong></div><div className="data-point"><span>Localidad / estado</span><strong>{context.locality || "Dato no disponible"} · {context.supplyStatus || "Dato no disponible"}</strong></div></div>
@@ -382,8 +378,11 @@ function ActivityPanel({ entries }: { entries: ActivityEntry[] }) {
   return (
     <section className="order-detail-local-state" aria-label="Estado local">
       <div className="order-detail-local-state__heading"><h3>Estado local</h3></div>
-      {entries.length ? <div className="activity-entry-list">{entries.map((entry) => <article className="activity-entry" key={entry.record.operationId}><div className="activity-entry__top"><strong>{activityLabel(entry.record.kind)}</strong><span>{syncStatusLabel(entry.record.syncStatus)}</span></div><p>{formatDate(entry.record.recordedAt)} · {activityDetail(entry.record)}</p>{entry.evidence.length ? <div className="evidence-list">{entry.evidence.map((evidence) => <div className="evidence-meta" key={evidence.evidenceId}><strong>{evidence.mimeType === "image/jpeg" ? "JPEG" : "PNG"} · {evidence.width} × {evidence.height}</strong><span>Guardada localmente · SHA-256 {shortHash(evidence.contentHash)}</span></div>)}</div> : activityException(entry.record) ? <div className="exception-meta">Excepción: {activityException(entry.record)}</div> : null}</article>)}</div> : <p className="order-detail-local-state__empty">Sin actividad local registrada.</p>}
+      {entries.length ? <ActivityEntryList entries={entries} /> : <p className="order-detail-local-state__empty">Sin actividad local registrada.</p>}
     </section>
   );
 }
 
+function ActivityEntryList({ entries }: { entries: ActivityEntry[] }) {
+  return <div className="activity-entry-list">{entries.map((entry) => <article className="activity-entry" key={entry.record.operationId}><div className="activity-entry__top"><strong>{activityLabel(entry.record.kind)}</strong><span>{syncStatusLabel(entry.record.syncStatus)}</span></div><p>{formatDate(entry.record.recordedAt)} · {activityDetail(entry.record)}</p>{entry.evidence.length ? <div className="evidence-list">{entry.evidence.map((evidence) => <div className="evidence-meta" key={evidence.evidenceId}><strong>{evidence.mimeType === "image/jpeg" ? "JPEG" : "PNG"} · {evidence.width} × {evidence.height}</strong><span>Guardada localmente · SHA-256 {shortHash(evidence.contentHash)}</span></div>)}</div> : activityException(entry.record) ? <div className="exception-meta">Excepción: {activityException(entry.record)}</div> : null}</article>)}</div>;
+}

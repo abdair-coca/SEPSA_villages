@@ -20,7 +20,6 @@ import { EvidencePicker } from "../components/CaptureForm";
 import { QueuePanel } from "../components/SyncQueue";
 import { fieldOrderStatusLabel, queueReviewMessage } from "../utils/labels";
 import { orderJourneyOrders } from "../utils/sorting";
-import { orderActivityReviewPages } from "../utils/format";
 import { queuePageItem } from "../utils/pagination";
 import { restoreEvidenceFile } from "../utils/capture-wizard";
 import { openOrderMap } from "../state/field-commands";
@@ -614,7 +613,7 @@ describe("FieldApp SSR shell", () => {
     const store = await readyStore("ui-fullscreen");
     store.selectOrder("ORD-24017");
     const detailMarkup = html(store);
-    expect(detailMarkup).toContain("volver a la bandeja");
+    expect(detailMarkup).toContain('aria-label="volver a mis órdenes"');
     expect(detailMarkup).toContain("detalle de ord-24017");
 
     store.selectOrder(null);
@@ -647,22 +646,6 @@ describe("FieldApp SSR shell", () => {
 
     expect(reconnection).toBeDefined();
     expect(fieldOrderStatusLabel(reconnection!)).toBe("Reconectada");
-  });
-
-  it("splits long activity exceptions into readable pages without losing wording", async () => {
-    const reason = "No fue posible confirmar la referencia en campo. ".repeat(9).trim();
-    const store = await readyStore("ui-order-review-long-activity");
-    await store.registerVisit("ORD-24017", { reason });
-    const entries = store.getSnapshot().activity.filter((entry) => entry.record.orderId === "ORD-24017");
-    const entry = entries[0];
-    expect(entry).toBeDefined();
-    const pages = orderActivityReviewPages([{ ...entry!, record: { ...entry!.record, exceptionReason: reason } }]);
-    const renderedText = pages.map((page) => page.text).join("");
-
-    expect(pages.length).toBeGreaterThan(1);
-    expect(pages.every((page) => page.text.length <= 120)).toBe(true);
-    expect(pages.some((page) => page.title.startsWith("Excepción · parte"))).toBe(true);
-    expect(renderedText).toContain(reason);
   });
 
   it("marks missing review facts unavailable and never substitutes zero debt", async () => {

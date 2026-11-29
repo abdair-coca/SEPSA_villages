@@ -3,7 +3,6 @@
  * Las páginas pedidas fuera de rango se ajustan al rango válido.
  */
 import type { SyncItem } from "../ports/sync";
-import { splitReviewText } from "./format";
 
 export const ADMIN_ORDERS_PAGE_SIZE = 4;
 
@@ -25,20 +24,3 @@ export function queuePageItem(items: SyncItem[], requestedPage: number) {
   return { page, pageCount, item: items[page - 1] };
 }
 
-export function paginateReviewFields(fields: readonly { label: string; value?: string }[], pageSize = 4): Array<Array<{ label: string; value?: string }>> {
-  const pages: Array<Array<{ label: string; value?: string }>> = [];
-  let currentPage: Array<{ label: string; value?: string }> = [];
-  const flush = () => { if (!currentPage.length) return; pages.push(currentPage); currentPage = []; };
-  for (const field of fields) {
-    if ((field.value?.length ?? 0) > 120) {
-      flush();
-      const chunks = splitReviewText(field.value ?? "");
-      chunks.forEach((value, index) => pages.push([{ label: `${field.label} · parte ${index + 1} de ${chunks.length}`, value }]));
-      continue;
-    }
-    currentPage.push(field);
-    if (currentPage.length === pageSize) flush();
-  }
-  flush();
-  return pages;
-}

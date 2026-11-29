@@ -459,9 +459,7 @@
 .field-app .order-detail-actions{
   display: grid;
   gap: 12px;
-  margin-top: 32px;
-  padding-top: 24px;
-  border-top: 1px solid var(--sepsa-border);
+  margin-block: 24px 32px;
 }
 
 .field-app .order-detail-actions > .primary-action,
@@ -487,12 +485,11 @@
 .field-app .order-detail-actions__secondary > .primary-action:hover{
   border-color: var(--sepsa-orange-hover);
   background: var(--sepsa-orange-hover);
-  transform: translateY(-1px);
 }
 
 .field-app .order-detail-actions > .primary-action:active,
 .field-app .order-detail-actions__secondary > .primary-action:active{
-  transform: translateY(1px);
+  transform: scale(.98);
 }
 
 .field-app .order-detail-actions__secondary{
