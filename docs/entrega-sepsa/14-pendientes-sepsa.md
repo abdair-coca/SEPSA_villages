@@ -53,6 +53,7 @@ Estado al 2026-10-13, comprobado contra el código.
 | NRO_CORREL y NIV_CALIDAD (D027) | Sin cambio. No están en el modelo; se añaden cuando SEPSA defina cómo los envía. |
 | FECHA_CORTE y HORA_CORTE | Verificado: el momento llega al servidor como `recorded_at` dentro del payload de la operación (`sync_operations.payload`). No hay exportación SC08 que lo use (`TODO: VALIDAR CON SEPSA`). |
 | Revisión humana desde la pantalla (RF-23, D024) | Parcial. La vista de conciliación es de solo lectura. La revisión sigue solo en la API `POST /v1/sync/operations/:id/review`. |
+| Técnico de reposición distinto del de corte (`TEC_REPOS`) | Pendiente desde el 2026-11-28. El modelo admite que repone otro técnico, pero una orden solo se reasigna en `GENERADO` y la reposición exige el técnico asignado, así que hoy repone quien cortó. Falta permitir reasignar una orden `EJECUTADO` para la reposición. |
 | Reconsulta al volver la red (D028) | Decisión abierta. Al volver la red, la app consulta el estado de la autorización o la habilitación y, si está reservada, la consume con el mismo `operationId` (D019). D028 dice que el técnico reintenta la consulta. Hay que decidir si la recuperación automática se mantiene (y se ajusta D028) o si el código pasa a ser manual. |
 
 Queda una decisión abierta para el equipo: la reconsulta automática.

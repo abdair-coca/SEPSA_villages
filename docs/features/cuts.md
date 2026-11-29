@@ -34,7 +34,7 @@ Registrar una visita o un corte físico sobre una orden asignada, con contexto s
 
 ## Reposición y ciclo SC08
 
-El técnico solo puede reponer sobre la orden de su corte confirmado. En Fase 2, la operación `RECONNECTION` se guarda en el `OperationRecord` existente con `effectiveAt`, `technicianNameSnapshot` y `demora`; después cambia la orden a `RECONEXIÓN`. El backend piloto conectado ahora admite la habilitación provisional y el sync de esta acción, con auditoría e idempotencia; no es una integración oficial de SEPSA.
+Repone el técnico asignado a la orden, y solo si su corte está confirmado. Ese técnico puede ser distinto del que cortó (`TEC_REPOS`, [Modelo de dominio](../DOMAIN.md)). Hoy una orden solo se reasigna en `GENERADO`, así que repone quien cortó; permitir la reasignación para reponer está pendiente (`docs/entrega-sepsa/14-pendientes-sepsa.md`, sección C). En Fase 2, la operación `RECONNECTION` se guarda en el `OperationRecord` existente con `effectiveAt`, `technicianNameSnapshot` y `demora`; después cambia la orden a `RECONEXIÓN`. El backend piloto conectado ahora admite la habilitación provisional y el sync de esta acción, con auditoría e idempotencia; no es una integración oficial de SEPSA.
 
 ### Persistencia y captura
 
