@@ -411,17 +411,25 @@
 }
 
 @media (max-width: 760px) {
+  /* Móvil: barra plana de borde a borde; el contenido del encabezado conserva su margen lateral. */
   .app-header.app-shell[data-shell="shared"] {
-    width: calc(100% - 32px);
-    padding: 16px 0 24px;
-    gap: 20px;
+    width: 100%;
+    padding: 0 0 var(--space-24);
+    gap: var(--space-16);
   }
 
   .app-header.app-shell[data-shell="shared"] .app-header__topbar {
-    min-height: 64px;
-    gap: 12px;
-    padding: 12px 16px;
-    border-radius: 28px;
+    min-height: calc(56px + env(safe-area-inset-top));
+    gap: var(--space-12);
+    padding: calc(var(--space-8) + env(safe-area-inset-top)) var(--space-16) var(--space-8);
+    border: 0;
+    border-bottom: 1px solid var(--header-line);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .app-header.app-shell[data-shell="shared"] .app-header__body {
+    padding-inline: var(--space-16);
   }
 
   .app-header.app-shell[data-shell="shared"] .app-brand strong {
@@ -473,15 +481,13 @@
 }
 
 @media (max-width: 430px) {
-  .app-header.app-shell[data-shell="shared"] {
-    width: calc(100% - 24px);
-    padding-top: 12px;
+  .app-header.app-shell[data-shell="shared"] .app-header__topbar {
+    gap: var(--space-8);
+    padding-inline: var(--space-12);
   }
 
-  .app-header.app-shell[data-shell="shared"] .app-header__topbar {
-    gap: 8px;
-    padding: 10px 12px;
-    border-radius: 24px;
+  .app-header.app-shell[data-shell="shared"] .app-header__body {
+    padding-inline: var(--space-12);
   }
 
   .app-header.app-shell[data-shell="shared"] .app-brand {

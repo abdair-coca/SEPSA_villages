@@ -500,8 +500,6 @@
   }.field-app .orders-tray .order-pagination{display: flex;flex-wrap: wrap}.field-app .orders-tray .order-pagination__controls{
     width: 100%;
     justify-content: space-between;
-  }.field-app .bottom-navigation{
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }}
 
 @media (max-height: 700px) and (max-width: 760px){.field-app .app-header{
@@ -692,9 +690,4 @@
     min-height: 40px;
   }.field-app .orders-tray .order-pagination button{
     min-height: 44px;
-  }.field-app .bottom-navigation{
-    min-height: calc(64px + env(safe-area-inset-bottom));
-    padding-top: var(--space-4);
-  }.field-app .bottom-navigation__item{
-    min-height: 48px;
   }}
