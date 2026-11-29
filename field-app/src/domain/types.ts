@@ -416,11 +416,11 @@ export interface PhysicalTransition {
  */
 export function generateOperationId(prefix = "operation"): string {
   if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/i.test(prefix)) {
-    throw new Error("Operation identifier prefix is invalid.");
+    throw new Error("El prefijo del identificador de operación no es válido.");
   }
   const randomUuid = globalThis.crypto?.randomUUID?.();
   if (!randomUuid) {
-    throw new Error("Secure operation identifier generation is unavailable.");
+    throw new Error("Este navegador no puede generar identificadores de operación seguros.");
   }
   return `${prefix}-${randomUuid}`;
 }

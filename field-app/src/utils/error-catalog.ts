@@ -284,13 +284,66 @@ const CATALOG: Record<string, Omit<ErrorGuidance, "code">> = {
 };
 
 /**
+ * Títulos en español para códigos frecuentes sin guía propia. Solo nombran qué pasó: el siguiente paso sigue
+ * siendo el genérico de `fallbackGuidance`, que nunca sugiere repetir una acción física incierta.
+ */
+const FALLBACK_TITLES: Record<string, string> = {
+  NETWORK_UNAVAILABLE: "No hubo conexión con el servidor",
+  NETWORK_INTERRUPTED: "La conexión se cortó durante el envío",
+  BAD_GATEWAY: "El servidor no respondió correctamente",
+  AUTHENTICATION_EXPIRED: "La sesión venció",
+  AUTHENTICATION_FAILED: "No se pudo validar la sesión",
+  FORBIDDEN: "Sin permiso para esta operación",
+  ROLE_NOT_GRANTED: "La cuenta no tiene el rol necesario",
+  CONFLICT: "El servidor rechazó la operación por un conflicto",
+  STATE_CONFLICT: "La orden cambió de estado en el servidor",
+  VERSION_CONFLICT: "La orden cambió en el servidor",
+  IDEMPOTENCY_CONFLICT: "El servidor ya tiene otra operación con este identificador",
+  CONFLICT_REQUIRES_OPERATOR_REVIEW: "El conflicto requiere revisión del administrador",
+  REMOTE_ORDER_CHANGED: "La orden cambió en el servidor",
+  ORDER_NOT_FOUND: "La orden no existe en el servidor",
+  ORDER_NOT_ASSIGNED: "La orden ya no está asignada a este técnico",
+  ORDER_STATE_INVALID: "La orden no admite esta operación en su estado actual",
+  ORDER_NOT_EXECUTED: "La orden todavía no tiene un corte confirmado",
+  ORDER_VERSION_REQUIRED: "Falta la versión de la orden",
+  OPERATION_IMMUTABLE: "La operación ya fue registrada y no puede cambiar",
+  OPERATION_BINDING_MISMATCH: "La operación no corresponde a la orden indicada",
+  OPERATION_ID_REQUIRED: "Falta el identificador de la operación",
+  DEVICE_ID_REQUIRED: "Falta el identificador del dispositivo",
+  DEVICE_OWNERSHIP_CONFLICT: "El dispositivo está asociado a otro técnico",
+  TECHNICIAN_SCOPE: "La operación pertenece a otro técnico",
+  AUTHORIZATION_REQUIRED: "Falta la autorización de corte",
+  AUTHORIZATION_REVOKED: "La autorización de corte fue revocada",
+  AUTHORIZATION_OPERATION_REPLAY: "La autorización ya se usó en otra operación",
+  GRANT_BINDING_MISMATCH: "La autorización no corresponde a esta operación",
+  ENABLEMENT_ALREADY_CONSUMED: "La habilitación de reconexión ya se usó",
+  ENABLEMENT_EXPIRED_OR_UNAVAILABLE: "La habilitación de reconexión venció o no está disponible",
+  PHYSICAL_ACTION_CLAIMED: "Ya hay una acción física registrada para esta orden",
+  VISIT_NOT_ALLOWED_AFTER_CUT: "No se puede registrar visita después del corte",
+  VISIT_REASON_REQUIRED: "Falta el motivo de la visita",
+  METER_READING_REQUIRED: "Falta la lectura final del medidor",
+  METER_READING_INVALID: "La lectura final no es válida",
+  EVIDENCE_REQUIRED: "Falta la foto o su excepción justificada",
+  EVIDENCE_NOT_FOUND: "El servidor no encuentra la foto",
+  EVIDENCE_TOO_LARGE: "La foto es demasiado grande",
+  ACTIVE_ORDER_EXISTS: "Ya existe una orden activa para esta cuenta",
+  DEBTOR_NOT_FOUND: "Suministro no encontrado",
+  SUPPLY_ID_REQUIRED: "Suministro sin identificador confirmado",
+};
+
+/** Título en español de un código, con el código entre paréntesis para reportarlo. */
+export function errorCodeLabel(code: string, options: { uncertain?: boolean } = {}): string {
+  return `${errorGuidance(code, options)?.title ?? code} (${code})`;
+}
+
+/**
  * Texto para un código sin entrada en el catálogo: se muestra el código para poder reportarlo.
  * Un resultado incierto nunca sugiere reintentar la acción.
  */
 function fallbackGuidance(code: string, uncertain: boolean): ErrorGuidance {
   return {
     code,
-    title: uncertain ? "Error no clasificado en una operación incierta" : "Error de sincronización no clasificado",
+    title: FALLBACK_TITLES[code] ?? (uncertain ? "Error no clasificado en una operación incierta" : "Error de sincronización no clasificado"),
     saved: SAVED_LOCALLY,
     nextStep: uncertain
       ? `${CHECK_STATUS} ${NOT_REPEATED} Si persiste, ${CONTACT_ADMIN.toLowerCase()}`

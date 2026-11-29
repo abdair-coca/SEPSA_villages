@@ -288,7 +288,7 @@ export function FieldMap({
         },
         (error) => {
           setIsTracking(false);
-          setMapStatus("Error en seguimiento: " + error.message);
+          setMapStatus(error.code === error.PERMISSION_DENIED ? "Seguimiento detenido: el permiso de ubicación está bloqueado." : error.code === error.TIMEOUT ? "Seguimiento detenido: el GPS tardó demasiado en responder." : "Seguimiento detenido: la ubicación no está disponible.");
         },
         { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 }
       );

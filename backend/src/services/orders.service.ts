@@ -97,7 +97,7 @@ export function createOrderService(context: ServiceContext): OrderService {
         debtorId,
         purpose,
         createdBy: user.userId,
-        missingMessage: "Created provisional order could not be read.",
+        missingMessage: "No se pudo leer la orden provisional creada.",
       });
       await insertAudit(client, { actorId: user.userId, actorRole: user.role, action: "CREATE_ORDER", result: "accepted", entityId: orderId, orderId, operationId });
       await completeCommand(client, operationId, order);
@@ -129,7 +129,7 @@ export function createOrderService(context: ServiceContext): OrderService {
           debtorId,
           purpose,
           createdBy: user.userId,
-          missingMessage: "Created provisional batch order could not be read.",
+          missingMessage: "No se pudo leer la orden provisional creada en lote.",
         }));
         await insertAudit(client, { actorId: user.userId, actorRole: user.role, action: "CREATE_ORDER", result: "accepted", entityId: orderId, orderId, operationId: `${batchId}:${debtorId}` });
       }
@@ -155,7 +155,7 @@ export function createOrderService(context: ServiceContext): OrderService {
       const updatedCount = await updateOrderAssignment(client, orderId, technicianId, nextVersion, expectedVersion);
       if (updatedCount !== 1) throw new HttpError(409, "VERSION_CONFLICT", "La orden cambió durante la asignación.");
       const updatedOrder = await findOrderById(client, orderId);
-      if (!updatedOrder) throw new Error("Updated provisional order could not be read.");
+      if (!updatedOrder) throw new Error("No se pudo leer la orden provisional actualizada.");
       const next = toOrder(updatedOrder);
       await insertOrderAssignment(client, { assignmentId: randomUUID(), orderId, technicianId, assignedBy: user.userId, fromTechnicianId: order.assigned_technician_id, version: nextVersion });
       await insertAudit(client, { actorId: user.userId, actorRole: user.role, action: "ASSIGN_ORDER", result: "accepted", entityId: orderId, orderId, operationId, transition: { before: order.assigned_technician_id, after: technicianId, version: nextVersion } });

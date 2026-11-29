@@ -58,7 +58,7 @@ test("technician cannot read administrative technician catalog", async () => {
     assert.equal(response.status, 403);
     const body = await response.json();
     assertSchema("Error", body);
-    assert.deepEqual(body, { code: "FORBIDDEN", message: "Role ADMIN is required." });
+    assert.deepEqual(body, { code: "FORBIDDEN", message: "Se requiere el rol ADMIN." });
   } finally {
     await close(server);
   }

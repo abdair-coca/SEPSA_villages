@@ -255,7 +255,7 @@ describe("FieldApp SSR shell", () => {
 
     store.setTab("map");
     const map = html(store);
-    expect(map).toContain("ruta de campo");
+    expect(map).toContain("toca un suministro para abrir su ficha");
     expect(map).toContain("descargar zona offline");
     expect(map).toContain("mi ubicación");
     expect(map).toContain("zona de órdenes");
@@ -354,7 +354,7 @@ describe("FieldApp SSR shell", () => {
     const reviewOnlyMarkup = renderToStaticMarkup(<QueuePanel state={{ ...store.getSnapshot(), syncItems: [items[1]] }} store={store} />).toLocaleLowerCase();
     const reviewMobile = reviewOnlyMarkup.split('class="queue-list queue-list--mobile"')[1]?.split('class="queue-pagination"')[0] ?? "";
     expect(reviewMobile).toContain("revisión humana · no reenviar");
-    expect(reviewMobile).toContain("error: remote_conflict");
+    expect(reviewMobile).toContain("error: el servidor tiene una versión distinta de esta operación (remote_conflict)");
     expect(reviewMobile).not.toContain(">reintentar</button>");
     expect(reviewMobile).toContain(">ver error y contexto</button>");
     expect(reviewMobile).toContain(">ver detalle</button>");
@@ -414,8 +414,8 @@ describe("FieldApp SSR shell", () => {
     const item: SyncItem = { operationId: "cause-full-id-300", orderId: "ORD-24017", action: "RECONNECTION", status: "failed", attempts: 4, uncertain: true, errorCode: "LOOKUP_NOT_FOUND", uncertainCause: "RESPONSE_LOST" };
     const markup = renderToStaticMarkup(<QueuePanel state={{ ...store.getSnapshot(), syncItems: [item] }} store={store} />);
 
-    expect(markup).toContain("Causa original: RESPONSE_LOST");
-    expect(markup).toContain("Último aviso: LOOKUP_NOT_FOUND");
+    expect(markup).toContain("Causa original: Se perdió la respuesta del servidor (RESPONSE_LOST)");
+    expect(markup).toContain("Último aviso: El servidor no tiene registro de esta operación (LOOKUP_NOT_FOUND)");
     expect(markup).toContain("Resultado incierto: Se perdió la respuesta del servidor");
     expect(markup).toContain(">Verificar con servidor</button>");
   });

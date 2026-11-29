@@ -155,7 +155,7 @@ describe("IndexedDB local repository", () => {
     expect(await first.getCaptureDraft(original)).toMatchObject({ technicianId: "tech-1", deviceId: "device-1", orderId: "order-1", action: "CUT", content: { reading: { value: 123 } } });
     expect(await otherTechnician.getCaptureDraft({ ...original, technicianId: "tech-2" })).toBeUndefined();
     expect(await otherDevice.getCaptureDraft({ ...original, deviceId: "device-2" })).toBeUndefined();
-    await expect(first.getCaptureDraft({ ...original, technicianId: "tech-2" })).rejects.toThrow(/scope/);
+    await expect(first.getCaptureDraft({ ...original, technicianId: "tech-2" })).rejects.toThrow(/no pertenece a este técnico/);
     await expect(first.listSyncItems()).resolves.toEqual([]);
     await first.close();
 
@@ -205,14 +205,14 @@ describe("IndexedDB local repository", () => {
     await expect(repository.savePackage(workPackage)).resolves.toBeUndefined();
 
     const changedAtSameVersion = createSimulatedPackageEnvelope({ ...workPackage, orders: [orderFor({ orderId: "changed" })] });
-    await expect(repository.savePackage(changedAtSameVersion)).rejects.toThrow(/version is stale or conflicts/);
-    await expect(repository.savePackage({ ...workPackage, version: 0 })).rejects.toThrow(/version is stale or conflicts/);
+    await expect(repository.savePackage(changedAtSameVersion)).rejects.toThrow(/antigua o choca con el último paquete/);
+    await expect(repository.savePackage({ ...workPackage, version: 0 })).rejects.toThrow(/antigua o choca con el último paquete/);
 
     const highVersion = Date.now() + 100_000;
     const historical = createSimulatedPackageEnvelope({ ...workPackage, packageId: "legacy-high-version", version: highVersion });
     await repository.savePackage(historical);
     await expect(repository.latestPackageVersion()).resolves.toBe(highVersion);
-    await expect(repository.savePackage({ ...packageFor("lower-after-legacy").workPackage, version: highVersion - 1 })).rejects.toThrow(/version is stale or conflicts/);
+    await expect(repository.savePackage({ ...packageFor("lower-after-legacy").workPackage, version: highVersion - 1 })).rejects.toThrow(/antigua o choca con el último paquete/);
     await expect(repository.savePackage({ ...packageFor("higher-after-legacy").workPackage, version: highVersion + 1 })).resolves.toBeUndefined();
   });
 
@@ -223,7 +223,7 @@ describe("IndexedDB local repository", () => {
     await repository.savePackage(workPackage);
     const altered = createSimulatedPackageEnvelope({ ...workPackage, version: 2, orders: [orderFor({ orderId: "altered" })] });
     altered.checksum = "SIMULATED-tampered";
-    await expect(repository.savePackage(altered)).rejects.toThrow(/integrity/);
+    await expect(repository.savePackage(altered)).rejects.toThrow(/integridad/);
     await expect(repository.loadAssignedPackage()).resolves.toMatchObject({ version: 1, packageId: workPackage.packageId });
   });
 
@@ -371,17 +371,17 @@ describe("IndexedDB local repository", () => {
     await repository.savePackage(workPackage);
     const evidence: EvidenceReference = { evidenceId: "evidence-collision", orderId: "order-1", operationId: "operation-evidence", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: 100, height: 100, optimized: true };
     await repository.claimCut({ ...change("operation-evidence"), evidence }, 1);
-    await expect(repository.updateOperationAndOrder({ operation: operation("operation-evidence-2"), syncItem: { operationId: "operation-evidence-2", action: "CUT", orderId: "order-1", technicianId: "tech-1", deviceId: "device-1", status: "pending", attempts: 0 }, evidence: { ...evidence, operationId: "operation-evidence-2" } })).rejects.toThrow(/collision/);
+    await expect(repository.updateOperationAndOrder({ operation: operation("operation-evidence-2"), syncItem: { operationId: "operation-evidence-2", action: "CUT", orderId: "order-1", technicianId: "tech-1", deviceId: "device-1", status: "pending", attempts: 0 }, evidence: { ...evidence, operationId: "operation-evidence-2" } })).rejects.toThrow(/Ya existe una evidencia con este identificador/);
     await expect(repository.getRecord("operation-evidence-2")).resolves.toBeUndefined();
 
     const first = await repository.claimSync("operation-evidence", "owner-a", "2026-09-12T09:01:00.000Z", 1);
     const firstToken = first.status === "claimed" ? first.item.leaseToken : undefined;
     if (!firstToken) throw new Error("Expected first fencing claim.");
-    await expect(repository.updateSyncState("operation-evidence", "synced", { owner: "owner-a", leaseToken: firstToken, now: "2026-09-12T09:01:00.001Z" })).rejects.toThrow(/fencing/);
+    await expect(repository.updateSyncState("operation-evidence", "synced", { owner: "owner-a", leaseToken: firstToken, now: "2026-09-12T09:01:00.001Z" })).rejects.toThrow(/turno de sincronización/);
     const second = await repository.claimSync("operation-evidence", "owner-b", "2026-09-12T09:01:00.002Z", 10_000);
     const secondToken = second.status === "claimed" ? second.item.leaseToken : undefined;
     if (!secondToken) throw new Error("Expected second fencing claim.");
-    await expect(repository.updateSyncState("operation-evidence", "synced", { owner: "owner-a", leaseToken: firstToken, now: "2026-09-12T09:01:00.003Z" })).rejects.toThrow(/fencing/);
+    await expect(repository.updateSyncState("operation-evidence", "synced", { owner: "owner-a", leaseToken: firstToken, now: "2026-09-12T09:01:00.003Z" })).rejects.toThrow(/turno de sincronización/);
     await expect(repository.listSyncItems()).resolves.toMatchObject([{ status: "syncing", leaseOwner: "owner-b", leaseToken: secondToken }]);
     await repository.updateSyncState("operation-evidence", "synced", { owner: "owner-b", leaseToken: secondToken, now: "2026-09-12T09:01:00.003Z" });
     await expect(repository.listSyncItems()).resolves.toMatchObject([{ status: "synced" }]);

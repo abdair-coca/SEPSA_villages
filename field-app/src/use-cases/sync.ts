@@ -30,7 +30,7 @@ export interface SyncReport {
   skipped: number;
 }
 
-export const LEGACY_LOCAL_EVIDENCE_CONFLICT_REASON = "Photo evidence remains pending until its official upload and verification contract is validated with SEPSA.";
+export const LEGACY_LOCAL_EVIDENCE_CONFLICT_REASON = "La foto queda pendiente hasta que SEPSA valide el contrato oficial de carga y verificación.";
 
 export class SyncEngine {
   private readonly now: () => string;
@@ -204,7 +204,7 @@ export class SyncEngine {
       // Punto de no retorno: desde aquí, una interrupción deja el CUT en solo consulta.
       if (record.kind !== "VISIT" && record.action === "CUT") {
         await this.repository.markCutSendStarted!(item.operationId, this.owner, leaseToken(item), this.now);
-        if (!item.leaseExpiresAt || item.leaseExpiresAt <= this.now()) throw new Error("Sync lease fencing token is invalid.");
+        if (!item.leaseExpiresAt || item.leaseExpiresAt <= this.now()) throw new Error("El turno de sincronización ya no es válido.");
       }
       sendStarted = true;
       const response = await this.transport.send(toPayload(record));
@@ -370,7 +370,7 @@ function errorCode(error: unknown, fallback: string): string {
 }
 
 function leaseToken(item: SyncItem): string {
-  if (!item.leaseToken) throw new Error("Sync item has no fencing token.");
+  if (!item.leaseToken) throw new Error("La operación no tiene turno de sincronización.");
   return item.leaseToken;
 }
 

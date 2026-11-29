@@ -63,7 +63,7 @@ export class NetworkUnknownError extends Error {
   readonly code = "NETWORK_UNKNOWN";
 
   constructor() {
-    super("Connectivity did not produce a conclusive response.");
+    super("La conexión no dio una respuesta concluyente.");
     this.name = "NetworkUnknownError";
   }
 }

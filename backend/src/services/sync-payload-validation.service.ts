@@ -80,7 +80,7 @@ function validateCutPayload(payload: SyncPayload): void {
 
 function requireEvidenceOrException(payload: SyncPayload, action: "CUT" | "RECONNECTION"): void {
   if (payload.evidence_refs.length === 0 && !hasControlledException(payload.exception_reason, "saltar_control_fotos")) {
-    throw new HttpError(400, "EVIDENCE_REQUIRED", `${action} requires evidence_refs or a controlled photo exception.`);
+    throw new HttpError(400, "EVIDENCE_REQUIRED", `${action} requiere evidence_refs o una excepción de foto controlada.`);
   }
 }
 
@@ -136,7 +136,7 @@ function isIsoTimestamp(value: unknown): boolean {
 }
 
 function requiredNonBlankString(value: unknown, field: string): string {
-  if (typeof value !== "string" || !value.trim()) throw new HttpError(400, "INVALID_REQUEST", `${field} is required.`);
+  if (typeof value !== "string" || !value.trim()) throw new HttpError(400, "INVALID_REQUEST", `${field} es obligatorio.`);
   return value;
 }
 

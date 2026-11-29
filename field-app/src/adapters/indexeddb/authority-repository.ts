@@ -243,7 +243,7 @@ export class IndexedDbAuthorityRepository implements IdentityPort, OperationsAut
     const existing = orders.find((order) => order.accountId === debtor.accountId && order.purpose === input.purpose && order.status !== "ANULADO");
     if (existing) {
       transaction.abort();
-      throw new DomainError(`An active order already exists: ${existing.orderId}.`, "ACTIVE_ORDER_EXISTS");
+      throw new DomainError(`Ya existe una orden activa: ${existing.orderId}.`, "ACTIVE_ORDER_EXISTS");
     }
     const now = new Date().toISOString();
     const order: WorkOrder = {
@@ -442,7 +442,7 @@ export class IndexedDbAuthorityRepository implements IdentityPort, OperationsAut
     if (!binding || binding.ownershipStatus === "CONFLICT" || binding.technicianId !== authorized.userId) {
       transaction.abort();
       const error = new DomainError(
-        binding ? "Device ownership is blocked pending online reprovisioning." : "Device has no valid technical package binding.",
+        binding ? "El dispositivo está bloqueado hasta volver a habilitarlo con conexión." : "El dispositivo no tiene un paquete técnico válido asociado.",
         binding ? "DEVICE_OWNERSHIP_CONFLICT" : "DEVICE_NOT_PROVISIONED",
       );
       await transactionComplete(transaction).catch(() => undefined);
@@ -737,7 +737,7 @@ function auditEvent(input: Omit<AuditEvent, "auditId" | "source">): AuditEvent {
 
 function secureUuid(prefix: string): string {
   const uuid = globalThis.crypto?.randomUUID?.();
-  if (!uuid) throw new Error("Secure identifier generation is unavailable.");
+  if (!uuid) throw new Error("Este navegador no puede generar identificadores seguros.");
   return `${prefix}-${uuid}`;
 }
 
@@ -750,7 +750,7 @@ function commandHash(value: unknown): string {
 }
 
 async function hashCredential(credential: string): Promise<string> {
-  if (!globalThis.crypto?.subtle) throw new Error("Web Crypto credential verification is unavailable.");
+  if (!globalThis.crypto?.subtle) throw new Error("Este navegador no permite verificar credenciales (Web Crypto no disponible).");
   const bytes = new TextEncoder().encode(credential);
   const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");

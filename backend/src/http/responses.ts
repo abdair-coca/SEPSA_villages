@@ -67,12 +67,12 @@ export async function parseJsonBody(request: AsyncIterable<Uint8Array | string>,
 }
 
 export function requiredString(value: unknown, field: string): string {
-  if (typeof value !== "string" || value.trim() === "") throw new HttpError(400, "INVALID_REQUEST", `${field} is required.`);
+  if (typeof value !== "string" || value.trim() === "") throw new HttpError(400, "INVALID_REQUEST", `${field} es obligatorio.`);
   return value.trim();
 }
 
 export function requiredInteger(value: unknown, field: string): number {
-  if (typeof value !== "number" || !Number.isSafeInteger(value)) throw new HttpError(400, "INVALID_REQUEST", `${field} must be an integer.`);
+  if (typeof value !== "number" || !Number.isSafeInteger(value)) throw new HttpError(400, "INVALID_REQUEST", `${field} debe ser un entero.`);
   return value;
 }
 

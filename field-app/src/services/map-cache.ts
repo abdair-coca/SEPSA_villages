@@ -175,7 +175,7 @@ export async function downloadRouteMap(
   }
 
   if (downloaded < total) {
-    throw new Error(`Solo se descargaron ${downloaded} de ${total} mapas. Reintentá con conexión estable.`);
+    throw new Error(`Solo se descargaron ${downloaded} de ${total} mapas. Reintente con conexión estable.`);
   }
 
   const key = getRouteStorageKey(orders);

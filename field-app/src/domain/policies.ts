@@ -217,7 +217,7 @@ export function nextOrderState(
     ANULADO: [],
   };
   if (!allowed[current].includes(next)) {
-    throw new DomainError(`Invalid order transition from ${current} to ${next}.`, "ORDER_TRANSITION_INVALID");
+    throw new DomainError(`Cambio de estado de orden no permitido: de ${current} a ${next}.`, "ORDER_TRANSITION_INVALID");
   }
   return next;
 }

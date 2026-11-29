@@ -27,7 +27,7 @@ export type FieldStoreName = (typeof FIELD_STORES)[number];
 export function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("IndexedDB request failed."));
+    request.onerror = () => reject(request.error ?? new Error("Falló una lectura o escritura en la base local."));
   });
 }
 
@@ -35,14 +35,14 @@ export function requestResult<T>(request: IDBRequest<T>): Promise<T> {
 export function transactionComplete(transaction: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     transaction.oncomplete = () => resolve();
-    transaction.onerror = () => reject(transaction.error ?? new Error("IndexedDB transaction failed."));
-    transaction.onabort = () => reject(transaction.error ?? new Error("IndexedDB transaction aborted."));
+    transaction.onerror = () => reject(transaction.error ?? new Error("Falló una transacción en la base local."));
+    transaction.onabort = () => reject(transaction.error ?? new Error("Se canceló una transacción en la base local."));
   });
 }
 
 export function openFieldDatabase(name = "sepsa-field-app"): Promise<IDBDatabase> {
   if (typeof indexedDB === "undefined") {
-    return Promise.reject(new Error("IndexedDB is unavailable in this runtime."));
+    return Promise.reject(new Error("Este navegador no permite guardar datos locales (IndexedDB no disponible)."));
   }
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(name, FIELD_DB_VERSION);
@@ -55,8 +55,8 @@ export function openFieldDatabase(name = "sepsa-field-app"): Promise<IDBDatabase
       }
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("Unable to open IndexedDB."));
-    request.onblocked = () => reject(new Error("IndexedDB upgrade is blocked by another connection."));
+    request.onerror = () => reject(request.error ?? new Error("No se pudo abrir la base local."));
+    request.onblocked = () => reject(new Error("La actualización de la base local está bloqueada por otra pestaña abierta."));
   });
 }
 
@@ -88,7 +88,7 @@ export async function deleteFieldDatabase(name = "sepsa-field-app"): Promise<voi
   await new Promise<void>((resolve, reject) => {
     const request = indexedDB.deleteDatabase(name);
     request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error ?? new Error("Unable to delete IndexedDB."));
-    request.onblocked = () => reject(new Error("IndexedDB deletion is blocked."));
+    request.onerror = () => reject(request.error ?? new Error("No se pudo borrar la base local."));
+    request.onblocked = () => reject(new Error("El borrado de la base local está bloqueado por otra pestaña abierta."));
   });
 }

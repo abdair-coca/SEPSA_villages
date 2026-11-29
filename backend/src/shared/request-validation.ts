@@ -5,7 +5,7 @@ import { HttpError } from "../http/responses.js";
 import type { Role, SessionUser } from "../types.js";
 
 export function requireRole(user: SessionUser, role: Role): void {
-  if (user.role !== role) throw new HttpError(403, "FORBIDDEN", `Role ${role} is required.`);
+  if (user.role !== role) throw new HttpError(403, "FORBIDDEN", `Se requiere el rol ${role}.`);
 }
 
 export function isUuid(value: string): boolean {
@@ -13,8 +13,8 @@ export function isUuid(value: string): boolean {
 }
 
 export function parseNonNegativeInteger(value: string, name: string): number {
-  if (!/^(0|[1-9]\d*)$/.test(value)) throw new HttpError(400, "INVALID_REQUEST", `${name} must be a non-negative integer.`);
+  if (!/^(0|[1-9]\d*)$/.test(value)) throw new HttpError(400, "INVALID_REQUEST", `${name} debe ser un entero no negativo.`);
   const parsed = Number(value);
-  if (!Number.isSafeInteger(parsed)) throw new HttpError(400, "INVALID_REQUEST", `${name} must be a safe integer.`);
+  if (!Number.isSafeInteger(parsed)) throw new HttpError(400, "INVALID_REQUEST", `${name} debe ser un entero seguro.`);
   return parsed;
 }

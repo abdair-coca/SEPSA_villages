@@ -180,7 +180,7 @@ export class SimulatedAuthoritySyncTransport implements SyncTransport {
     if (response.operationId !== payload.operationId) return response;
     try {
       const record = await this.repository.getRecord(payload.operationId);
-      if (!record) return authorityConflict(payload.operationId, "LOCAL_RECORD_MISSING", "Authority could not verify local operation.");
+      if (!record) return authorityConflict(payload.operationId, "LOCAL_RECORD_MISSING", "El servidor no pudo verificar la operación local.");
       await this.authority.recordSyncedOperation(record, this.session);
     } catch (error) {
       return authorityConflict(payload.operationId, errorCode(error, "AUTHORITY_REJECTED"), error instanceof Error ? error.message : "Authority rejected operation.");

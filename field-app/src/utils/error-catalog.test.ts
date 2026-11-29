@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { errorGuidance } from "./error-catalog";
+import { errorCodeLabel, errorGuidance } from "./error-catalog";
 import { queueReviewMessage } from "./labels";
 
 describe("error catalog", () => {
+  it("names frequent codes in Spanish while keeping the safe generic next step", () => {
+    const network = errorGuidance("NETWORK_UNAVAILABLE");
+    expect(network?.title).toBe("No hubo conexión con el servidor");
+    expect(network?.nextStep).toBe(errorGuidance("SOMETHING_UNLISTED")?.nextStep);
+    expect(errorGuidance("VERSION_CONFLICT", { uncertain: true })?.nextStep).toContain("No repita la acción física.");
+  });
+
+  it("labels a code with its Spanish title and keeps the code for support", () => {
+    expect(errorCodeLabel("RESPONSE_LOST")).toBe("Se perdió la respuesta del servidor (RESPONSE_LOST)");
+    expect(errorCodeLabel("SOMETHING_UNLISTED")).toBe("Error de sincronización no clasificado (SOMETHING_UNLISTED)");
+  });
+
   it("explains a known code with what happened, what was saved and the next step", () => {
     expect(errorGuidance("RESPONSE_LOST")).toMatchObject({
       code: "RESPONSE_LOST",

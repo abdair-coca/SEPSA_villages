@@ -32,17 +32,17 @@ export function addCachedSatelliteLayer(L: LeafletLib, map: Leaflet.Map): Leafle
             }
             tile.src = url;
             L.DomEvent.on(tile, "load", () => done(undefined, tile));
-            L.DomEvent.on(tile, "error", () => done(new Error("Satellite tile failed to load"), tile));
+            L.DomEvent.on(tile, "error", () => done(new Error("No se pudo cargar la imagen satelital."), tile));
           })
           .catch(() => {
             tile.src = url;
             L.DomEvent.on(tile, "load", () => done(undefined, tile));
-            L.DomEvent.on(tile, "error", () => done(new Error("Satellite tile failed to load"), tile));
+            L.DomEvent.on(tile, "error", () => done(new Error("No se pudo cargar la imagen satelital."), tile));
           });
       } else {
         tile.src = url;
         L.DomEvent.on(tile, "load", () => done(undefined, tile));
-        L.DomEvent.on(tile, "error", () => done(new Error("Satellite tile failed to load"), tile));
+        L.DomEvent.on(tile, "error", () => done(new Error("No se pudo cargar la imagen satelital."), tile));
       }
 
       return tile;

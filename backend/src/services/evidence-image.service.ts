@@ -35,7 +35,7 @@ export async function validateEvidenceImage(bytes: Buffer, mimeType: "image/jpeg
 }
 
 function evidenceImageTooLarge(): HttpError {
-  return new HttpError(413, "EVIDENCE_IMAGE_TOO_LARGE", `Evidence must be at most ${MAX_EVIDENCE_DIMENSION} pixels per side and ${MAX_EVIDENCE_PIXELS} total pixels. Resize the photo before retrying.`);
+  return new HttpError(413, "EVIDENCE_IMAGE_TOO_LARGE", `La evidencia debe medir como máximo ${MAX_EVIDENCE_DIMENSION} píxeles por lado y ${MAX_EVIDENCE_PIXELS} píxeles en total. Reduzca la foto antes de reintentar.`);
 }
 
 function validateStaticPngChunks(bytes: Buffer): void {

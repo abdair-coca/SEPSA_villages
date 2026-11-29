@@ -27,7 +27,7 @@ export function pageRequest(url: URL): PageRequest {
   else if (cursor !== null) offset = parseNonNegativeInteger(cursor, "cursor");
 
   if (limit < 1 || limit > MAX_PAGE_SIZE) {
-    throw new HttpError(400, "INVALID_REQUEST", `limit must be between 1 and ${MAX_PAGE_SIZE}.`);
+    throw new HttpError(400, "INVALID_REQUEST", `limit debe estar entre 1 y ${MAX_PAGE_SIZE}.`);
   }
   if (offset < 0 || offset > MAX_OFFSET) {
     throw new HttpError(400, "INVALID_REQUEST", "offset debe estar entre 0 y 1000000000.");

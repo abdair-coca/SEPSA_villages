@@ -213,7 +213,7 @@ function assertReplayBinding(existing: StoredRecord, input: CutProcessInput): vo
     !validKind
   ) {
     throw new DomainError(
-      "Operation identifier is bound to a different cut context.",
+      "El identificador de operación corresponde a otro corte.",
       "OPERATION_BINDING_MISMATCH",
     );
   }
@@ -353,7 +353,7 @@ function handleClaimResult(
 
 function isOrderVersionConflict(error: unknown): boolean {
   return error instanceof OrderVersionConflictError || (
-    error instanceof Error && error.message === "CAS order version mismatch"
+    error instanceof Error && error.message === "La versión de la orden cambió durante la actualización."
   );
 }
 

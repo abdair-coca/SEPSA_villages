@@ -27,7 +27,7 @@ interface MigratedDeviceBinding {
 export type AuthorityStoreName = (typeof AUTHORITY_STORES)[number];
 
 export function openAuthorityDatabase(name = "sepsa-demo-authority"): Promise<IDBDatabase> {
-  if (typeof indexedDB === "undefined") return Promise.reject(new Error("IndexedDB is unavailable in this runtime."));
+  if (typeof indexedDB === "undefined") return Promise.reject(new Error("Este navegador no permite guardar datos locales (IndexedDB no disponible)."));
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(name, AUTHORITY_DB_VERSION);
     request.onupgradeneeded = () => {
@@ -49,8 +49,8 @@ export function openAuthorityDatabase(name = "sepsa-demo-authority"): Promise<ID
       }
     };
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error("Unable to open authority IndexedDB."));
-    request.onblocked = () => reject(new Error("Authority IndexedDB upgrade is blocked by another connection."));
+    request.onerror = () => reject(request.error ?? new Error("No se pudo abrir la base local simulada."));
+    request.onblocked = () => reject(new Error("La actualización de la base local simulada está bloqueada por otra pestaña abierta."));
   });
 }
 
@@ -59,8 +59,8 @@ export function deleteAuthorityDatabase(name = "sepsa-demo-authority"): Promise<
   return new Promise((resolve, reject) => {
     const request = indexedDB.deleteDatabase(name);
     request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error ?? new Error("Unable to delete authority IndexedDB."));
-    request.onblocked = () => reject(new Error("Authority IndexedDB deletion is blocked."));
+    request.onerror = () => reject(request.error ?? new Error("No se pudo borrar la base local simulada."));
+    request.onblocked = () => reject(new Error("El borrado de la base local simulada está bloqueado por otra pestaña abierta."));
   });
 }
 

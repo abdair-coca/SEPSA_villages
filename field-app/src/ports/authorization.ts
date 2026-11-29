@@ -197,7 +197,7 @@ export class ResponseLostError extends Error {
   readonly code = "RESPONSE_LOST";
 
   constructor() {
-    super("Authorization response was lost.");
+    super("Se perdió la respuesta de autorización.");
     this.name = "ResponseLostError";
   }
 }

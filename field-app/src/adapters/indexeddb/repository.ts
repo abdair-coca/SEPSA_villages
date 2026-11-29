@@ -65,7 +65,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
     this.technicianId = options.technicianId;
     this.deviceId = options.deviceId;
     if (!this.technicianId.trim() || !this.deviceId.trim()) {
-      throw new Error("IndexedDB repository requires technicianId and deviceId scope.");
+      throw new Error("La base local requiere técnico y dispositivo.");
     }
     this.dbPromise = openFieldDatabase(this.dbName);
   }
@@ -89,19 +89,19 @@ export class IndexedDbLocalRepository implements LocalRepository {
   async savePackage(workPackage: WorkPackage | WorkPackageEnvelope): Promise<void> {
     const envelope = "package" in workPackage ? workPackage : createSimulatedPackageEnvelope(workPackage);
     if (!isValidSimulatedPackage(envelope)) {
-      throw new Error("Work package rejected: simulated authenticity or integrity validation failed.");
+      throw new Error("Paquete de trabajo rechazado: falló la validación simulada de autenticidad o integridad.");
     }
     if (envelope.package.technicianId !== this.technicianId) {
-      throw new Error("Work package belongs to another technician.");
+      throw new Error("El paquete de trabajo pertenece a otro técnico.");
     }
     if (envelope.package.deviceId !== this.deviceId) {
-      throw new Error("Work package belongs to another device.");
+      throw new Error("El paquete de trabajo pertenece a otro dispositivo.");
     }
     if (!Number.isFinite(envelope.package.version) || envelope.package.orders.some((order) => !Number.isFinite(order.version))) {
-      throw new Error("Work package and every order require finite versions.");
+      throw new Error("El paquete de trabajo y cada orden requieren versiones válidas.");
     }
     if (envelope.package.orders.some((order) => order.assignedTechnicianId !== envelope.package.technicianId)) {
-      throw new Error("Work package contains an order assigned to another technician.");
+      throw new Error("El paquete de trabajo contiene una orden asignada a otro técnico.");
     }
     const db = await this.dbPromise;
     const transaction = db.transaction(["package", "orders", "sync"], "readwrite");
@@ -118,7 +118,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
       && stored.package.version === envelope.package.version && stored.checksum === envelope.checksum);
     if (envelope.package.version < latestVersion || (envelope.package.version === latestVersion && !exactReplay)) {
       transaction.abort();
-      throw new Error("Work package version is stale or conflicts with the latest package.");
+      throw new Error("La versión del paquete de trabajo es antigua o choca con el último paquete.");
     }
     const currentOrders = await Promise.all(envelope.package.orders.map((order) => requestResult(orderStore.get(this.orderKey(order.orderId))))).then((orders) => orders.map(fromStoredOrder)) as Array<WorkOrder | undefined>;
     const localOrders = (await requestResult(orderStore.getAll()) as StoredOrderOrder[]).map(fromStoredOrder).filter((order): order is WorkOrder => Boolean(order));
@@ -127,7 +127,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
       const incoming = envelope.package.orders[index];
       if (current && current.assignedTechnicianId !== incoming.assignedTechnicianId) {
         transaction.abort();
-        throw new Error("Work package conflicts with another technician's local order.");
+        throw new Error("El paquete de trabajo choca con una orden local de otro técnico.");
       }
     }
     const syncItems = await requestResult(syncStore.getAll()) as SyncItem[];
@@ -190,7 +190,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
       .filter((candidate) => isValidSimulatedPackage(candidate))
       .filter((candidate) => this.identityMatches(candidate.package))
       .sort((left, right) => right.package.version - left.package.version);
-    if (!valid[0]) throw new Error("No valid work package is available for this technician and device.");
+    if (!valid[0]) throw new Error("No hay un paquete de trabajo válido para este técnico y dispositivo.");
     const orders = await Promise.all(valid[0].package.orders.map((order) => requestResult(transaction.objectStore("orders").get(this.orderKey(order.orderId)))));
     await transactionComplete(transaction);
     return {
@@ -228,7 +228,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
     const draft = await this.readStore<StoredCaptureDraft>("drafts", this.draftKey(key));
     if (!draft) return undefined;
     if (!this.identityMatches(draft) || draft.orderId !== key.orderId || draft.action !== key.action) {
-      throw new Error("Capture draft is outside this technician and device scope.");
+      throw new Error("El borrador de captura no pertenece a este técnico y dispositivo.");
     }
     const { draftId: _draftId, ...captureDraft } = draft;
     return captureDraft;
@@ -237,7 +237,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
   async saveCaptureDraft(draft: CaptureDraft): Promise<void> {
     this.assertDraftScope(draft);
     if (!draft.orderId.trim() || !draft.updatedAt.trim()) {
-      throw new Error("Capture draft requires order identity and update time.");
+      throw new Error("El borrador de captura requiere la orden y la hora de actualización.");
     }
     const key = this.draftKey(draft);
     const stored: StoredCaptureDraft = { ...structuredClone(draft), draftId: key };
@@ -278,9 +278,9 @@ export class IndexedDbLocalRepository implements LocalRepository {
    */
   private async claim(change: AtomicOperationChange, expectedOrderVersion: number): Promise<ClaimResult> {
     const record = change.operation ?? change.visit;
-    if (!record || !change.order) throw new Error("Atomic claim requires record and order.");
+    if (!record || !change.order) throw new Error("La reserva atómica requiere la operación y la orden.");
     if (!this.identityMatches(record) || !this.identityMatches(change.syncItem)) {
-      return { status: "rejected", reason: "Operation is outside this technician and device scope." };
+      return { status: "rejected", reason: "La operación no pertenece a este técnico y dispositivo." };
     }
     const db = await this.dbPromise;
     const transaction = db.transaction(["operations", "visits", "orders", "sync", "evidence", "physicalTransitions"], "readwrite");
@@ -290,7 +290,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
     if (existing) {
       transaction.abort();
       if (!this.identityMatches(existing as { technicianId?: string; deviceId?: string })) {
-        return { status: "rejected", reason: "Operation identifier belongs to another technician and device." };
+        return { status: "rejected", reason: "El identificador de operación pertenece a otro técnico y dispositivo." };
       }
       return { status: "existing", record: existing as StoredRecord };
     }
@@ -301,15 +301,15 @@ export class IndexedDbLocalRepository implements LocalRepository {
     }
     if (current.assignedTechnicianId !== record.technicianId || change.order.assignedTechnicianId !== record.technicianId) {
       transaction.abort();
-      return { status: "rejected", reason: "Order is not assigned to this technician.", currentOrder: current };
+      return { status: "rejected", reason: "La orden no está asignada a este técnico.", currentOrder: current };
     }
     if (change.order.orderId !== record.orderId) {
       transaction.abort();
-      return { status: "rejected", reason: "Order claim does not match operation order.", currentOrder: current };
+      return { status: "rejected", reason: "La reserva no corresponde a la orden de la operación.", currentOrder: current };
     }
     if (change.order.version !== expectedOrderVersion + 1) {
       transaction.abort();
-      return { status: "rejected", reason: "Order claim must advance version by one.", currentOrder: current };
+      return { status: "rejected", reason: "La reserva debe avanzar la versión de la orden en uno.", currentOrder: current };
     }
     try {
       await this.putRecord(transaction, record);
@@ -333,9 +333,9 @@ export class IndexedDbLocalRepository implements LocalRepository {
   /** Reclamación atómica de una visita; solo actualiza la orden si se pasa con su versión esperada. */
   async claimVisit(change: AtomicOperationChange, expectedOrderVersion?: number): Promise<ClaimResult> {
     const record = change.visit;
-    if (!record) throw new Error("Visit claim requires visit.");
+    if (!record) throw new Error("La reserva de visita requiere la visita.");
     if (!this.identityMatches(record) || !this.identityMatches(change.syncItem)) {
-      return { status: "rejected", reason: "Operation is outside this technician and device scope." };
+      return { status: "rejected", reason: "La operación no pertenece a este técnico y dispositivo." };
     }
     const db = await this.dbPromise;
     const stores = ["operations", "visits", "orders", "sync", "evidence"] as const;
@@ -345,7 +345,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
     if (existing) {
       transaction.abort();
       if (!this.identityMatches(existing as { technicianId?: string; deviceId?: string })) {
-        return { status: "rejected", reason: "Operation identifier belongs to another technician and device." };
+        return { status: "rejected", reason: "El identificador de operación pertenece a otro técnico y dispositivo." };
       }
       return { status: "existing", record: existing as StoredRecord };
     }
@@ -357,20 +357,20 @@ export class IndexedDbLocalRepository implements LocalRepository {
       }
       if (current.assignedTechnicianId !== record.technicianId || change.order.assignedTechnicianId !== record.technicianId) {
         transaction.abort();
-        return { status: "rejected", reason: "Order is not assigned to this technician.", currentOrder: current };
+        return { status: "rejected", reason: "La orden no está asignada a este técnico.", currentOrder: current };
       }
       if (change.order.orderId !== record.orderId) {
         transaction.abort();
-        return { status: "rejected", reason: "Order update does not match operation order.", currentOrder: current };
+        return { status: "rejected", reason: "La actualización no corresponde a la orden de la operación.", currentOrder: current };
       }
       if (change.order.version === undefined || change.order.version !== expectedOrderVersion + 1) {
         transaction.abort();
-        return { status: "rejected", reason: "Order update must advance version by one.", currentOrder: current };
+        return { status: "rejected", reason: "La actualización debe avanzar la versión de la orden en uno.", currentOrder: current };
       }
     }
     if (change.order && expectedOrderVersion === undefined) {
       transaction.abort();
-      return { status: "rejected", reason: "Order update requires an expected version." };
+      return { status: "rejected", reason: "La actualización de la orden requiere la versión esperada." };
     }
     try {
       await this.putRecord(transaction, record);
@@ -391,9 +391,9 @@ export class IndexedDbLocalRepository implements LocalRepository {
    */
   async updateOperationAndOrder(change: AtomicOperationChange, expectedOrderVersion?: number): Promise<void> {
     const record = change.operation ?? change.visit;
-    if (!record) throw new Error("Update requires a record.");
+    if (!record) throw new Error("La actualización requiere una operación.");
     if (!this.identityMatches(record) || !this.identityMatches(change.syncItem)) {
-      throw new Error("Operation is outside this technician and device scope.");
+      throw new Error("La operación no pertenece a este técnico y dispositivo.");
     }
     const db = await this.dbPromise;
     const storeNames = ["operations", "visits", "orders", "sync", "evidence", "physicalTransitions"];
@@ -402,31 +402,31 @@ export class IndexedDbLocalRepository implements LocalRepository {
       const current = fromStoredOrder(await requestResult(transaction.objectStore("orders").get(this.orderKey(record.orderId))) as StoredOrderOrder | undefined);
       if (!current || current.version !== expectedOrderVersion) {
         transaction.abort();
-        throw new Error("CAS order version mismatch");
+        throw new Error("La versión de la orden cambió durante la actualización.");
       }
       if (change.order.assignedTechnicianId !== record.technicianId || current.assignedTechnicianId !== record.technicianId) {
         transaction.abort();
-        throw new Error("Order cannot be reassigned during operation update.");
+        throw new Error("La orden no puede reasignarse al actualizar una operación.");
       }
       if (change.order.orderId !== record.orderId) {
         transaction.abort();
-        throw new Error("Order update does not match operation order.");
+        throw new Error("La actualización no corresponde a la orden de la operación.");
       }
       if (change.order.version === undefined || change.order.version !== expectedOrderVersion + 1 || change.order.assignedTechnicianId !== record.technicianId) {
         transaction.abort();
-        throw new Error("Order update must advance version.");
+        throw new Error("La actualización debe avanzar la versión de la orden.");
       }
       transaction.objectStore("orders").put(toStoredOrder(change.order, this.orderKey(change.order.orderId)));
     }
     if (change.order && expectedOrderVersion === undefined) {
       transaction.abort();
-      throw new Error("Order update requires an expected version.");
+      throw new Error("La actualización de la orden requiere la versión esperada.");
     }
     const existing = (await requestResult(transaction.objectStore("operations").get(record.operationId))) ??
       (await requestResult(transaction.objectStore("visits").get(record.operationId)));
     if (existing && !this.identityMatches(existing as { technicianId?: string; deviceId?: string })) {
       transaction.abort();
-      throw new Error("Operation identifier belongs to another technician and device.");
+      throw new Error("El identificador de operación pertenece a otro técnico y dispositivo.");
     }
     try {
       await this.putRecord(transaction, record);
@@ -436,7 +436,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
       if (record.kind !== "VISIT" && existing && existing.kind !== "VISIT" && record.physicalStatus !== existing.physicalStatus) {
         const order = change.order ?? fromStoredOrder(await requestResult(transaction.objectStore("orders").get(this.orderKey(record.orderId))) as StoredOrderOrder | undefined);
         const afterVersion = change.order?.version ?? order?.version;
-        if (afterVersion === undefined) throw new Error("Physical transition requires an order version.");
+        if (afterVersion === undefined) throw new Error("El cambio de estado físico requiere la versión de la orden.");
         this.appendPhysicalTransition(transaction, record, existing.physicalStatus, record.physicalStatus, expectedOrderVersion ?? order?.version ?? afterVersion, afterVersion, record.updatedAt, record.errorCode ?? (record.physicalStatus === "CONFIRMED" ? "REMOTE_RECEIPT_VALIDATED" : "PHYSICAL_STATUS_UPDATED"));
       }
     } catch (error) {
@@ -489,7 +489,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
     if (record) {
       if (!this.identityMatches(record as { technicianId?: string; deviceId?: string })) {
         transaction.abort();
-        throw new Error("Operation is outside this technician and device scope.");
+        throw new Error("La operación no pertenece a este técnico y dispositivo.");
       }
        await this.putRecord(transaction, { ...record, syncStatus: "syncing" } as StoredRecord);
     }
@@ -509,11 +509,11 @@ export class IndexedDbLocalRepository implements LocalRepository {
     const current = (await requestResult(syncStore.get(operationId))) as SyncItem | undefined;
     if (!current || !this.identityMatches(current)) {
       transaction.abort();
-      throw new Error(`Sync item ${operationId} does not exist in this repository scope.`);
+      throw new Error(`La operación ${operationId} no existe en la cola de este dispositivo.`);
     }
     if (current.leaseOwner !== options.owner || current.leaseToken !== options.leaseToken || !current.leaseExpiresAt || current.leaseExpiresAt <= options.now) {
       transaction.abort();
-      throw new Error("Sync lease fencing token is invalid.");
+      throw new Error("El turno de sincronización ya no es válido.");
     }
     const operation = await requestResult(transaction.objectStore("operations").get(operationId));
     const visit = await requestResult(transaction.objectStore("visits").get(operationId));
@@ -538,7 +538,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
     if (record) {
       if (!this.identityMatches(record as { technicianId?: string; deviceId?: string })) {
         transaction.abort();
-        throw new Error("Operation is outside this technician and device scope.");
+        throw new Error("La operación no pertenece a este técnico y dispositivo.");
       }
       // Recibo remoto válido: confirma la operación física y avanza la orden una sola vez.
       if (options.remoteConfirmed && record.kind !== "VISIT") {
@@ -547,7 +547,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
         const order = fromStoredOrder(await requestResult(transaction.objectStore("orders").get(this.orderKey(record.orderId))) as StoredOrderOrder | undefined);
         if (!order) {
           transaction.abort();
-          throw new Error("Confirmed operation order is missing from local repository.");
+          throw new Error("Falta en la base local la orden de una operación confirmada.");
         }
         const expectedStatus = record.action === "CUT" ? "EJECUTADO" : "RECONEXIÓN";
         const alreadyConfirmed = record.physicalStatus === "CONFIRMED" && order.physicalStatus === "CONFIRMED" && order.status === expectedStatus;
@@ -578,7 +578,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
     const current = await requestResult(syncStore.get(operationId)) as SyncItem | undefined;
     if (!current || !this.identityMatches(current) || current.status !== "syncing" || current.leaseOwner !== owner || current.leaseToken !== leaseToken || !current.leaseExpiresAt || current.leaseExpiresAt <= now()) {
       transaction.abort();
-      throw new Error("Sync lease fencing token is invalid.");
+      throw new Error("El turno de sincronización ya no es válido.");
     }
     const record = await requestResult(transaction.objectStore("operations").get(operationId)) as OperationRecord | undefined;
     const authorizationStateConfirmed = record && (
@@ -607,7 +607,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
     const sendStartedAt = now();
     if (current.leaseExpiresAt <= sendStartedAt) {
       transaction.abort();
-      throw new Error("Sync lease fencing token is invalid.");
+      throw new Error("El turno de sincronización ya no es válido.");
     }
     syncStore.put({ ...current, cutSendPhase: "send-started", updatedAt: sendStartedAt });
     await transactionComplete(transaction);
@@ -642,7 +642,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
     if (lease) {
       if (currentSync.leaseOwner !== lease.owner || currentSync.leaseToken !== lease.leaseToken || !currentSync.leaseExpiresAt || currentSync.leaseExpiresAt <= now) {
         transaction.abort();
-        throw new Error("Sync lease fencing token is invalid.");
+        throw new Error("El turno de sincronización ya no es válido.");
       }
     } else if (currentSync.status !== "syncing" || !currentSync.leaseExpiresAt || currentSync.leaseExpiresAt > now) {
       transaction.abort();
@@ -671,7 +671,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
       const currentOrder = fromStoredOrder(await requestResult(transaction.objectStore("orders").get(this.orderKey(record.orderId))) as StoredOrderOrder | undefined);
       if (!currentOrder || currentOrder.version === undefined || !Number.isFinite(currentOrder.version)) {
         transaction.abort();
-        throw new Error("Physical recovery cannot prove current order version.");
+        throw new Error("La recuperación física no puede comprobar la versión actual de la orden.");
       }
       const reason = lease?.errorCode ?? "RESPONSE_UNKNOWN";
       nextRecord = {
@@ -698,7 +698,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
 
   async recordConflict(conflict: ConflictRecord): Promise<void> {
     if ((conflict.technicianId && conflict.technicianId !== this.technicianId) || (conflict.deviceId && conflict.deviceId !== this.deviceId)) {
-      throw new Error("Conflict is outside this technician and device scope.");
+      throw new Error("El conflicto no pertenece a este técnico y dispositivo.");
     }
     const db = await this.dbPromise;
     const transaction = db.transaction("conflicts", "readwrite");
@@ -714,7 +714,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
     const current = await requestResult(syncStore.get(operationId)) as SyncItem | undefined;
     if (!current || !this.identityMatches(current) || current.leaseOwner !== owner || current.leaseToken !== leaseToken || !current.leaseExpiresAt || current.leaseExpiresAt <= now) {
       transaction.abort();
-      throw new Error("Sync lease belongs to another owner.");
+      throw new Error("El turno de sincronización pertenece a otro proceso.");
     }
     syncStore.put({ ...current, status: "failed", errorCode: "REMOTE_CONFLICT", manualReview: true, uncertain: false, leaseOwner: undefined, leaseExpiresAt: undefined, leaseToken: undefined, updatedAt: conflict.detectedAt });
     const operation = await requestResult(transaction.objectStore("operations").get(operationId));
@@ -748,7 +748,7 @@ export class IndexedDbLocalRepository implements LocalRepository {
     const current = await requestResult(store.get(key)) as StoredEvidence | undefined;
     if (!current || !this.identityMatches(current)) {
       transaction.abort();
-      throw new Error("Evidence is missing from local storage.");
+      throw new Error("Falta la evidencia en el almacenamiento local.");
     }
     const currentSync = await requestResult(transaction.objectStore("sync").get(current.operationId)) as SyncItem | undefined;
     if (lease) {
@@ -757,11 +757,11 @@ export class IndexedDbLocalRepository implements LocalRepository {
         : (currentSync?.action === "RECONNECTION" || currentSync?.action === "VISIT") && !currentSync.uncertain && !currentSync.manualReview;
       if (!currentSync || !this.identityMatches(currentSync) || currentSync.status !== "syncing" || !actionCanUpload || currentSync.leaseOwner !== lease.owner || currentSync.leaseToken !== lease.leaseToken || !currentSync.leaseExpiresAt || currentSync.leaseExpiresAt <= lease.now) {
         transaction.abort();
-        throw new Error("Sync lease fencing token is invalid.");
+        throw new Error("El turno de sincronización ya no es válido.");
       }
     } else if (currentSync?.status === "syncing" || currentSync?.cutSendPhase === "send-started") {
       transaction.abort();
-      throw new Error("Evidence update requires the current sync lease fencing token.");
+      throw new Error("Actualizar la evidencia requiere el turno de sincronización vigente.");
     }
     const evidence = fromStoredEvidence(current);
     if (evidence.uploadStatus === "verified") {
@@ -774,12 +774,12 @@ export class IndexedDbLocalRepository implements LocalRepository {
 
   /** Guarda una foto nueva como `pending`. Reutilizar su id con otros datos es un error, no se sobrescribe. */
   private async putEvidence(transaction: IDBTransaction, evidence: EvidenceReference): Promise<void> {
-    if (!this.identityMatches(evidence)) throw new Error("Evidence is outside this technician and device scope.");
+    if (!this.identityMatches(evidence)) throw new Error("La evidencia no pertenece a este técnico y dispositivo.");
     const store = transaction.objectStore("evidence");
     const key = this.evidenceKey(evidence.evidenceId);
     const current = await requestResult(store.get(key)) as StoredEvidence | undefined;
     if (current && !evidenceEquivalent(fromStoredEvidence(current), evidence)) {
-      throw new Error("Evidence identifier collision has different binding or metadata.");
+      throw new Error("Ya existe una evidencia con este identificador y datos distintos.");
     }
     if (!current) store.put(toStoredEvidence({ uploadStatus: "pending", ...evidence }, key));
   }
@@ -828,13 +828,13 @@ export class IndexedDbLocalRepository implements LocalRepository {
 
   private assertDraftScope(key: CaptureDraftKey): void {
     if (!this.identityMatches(key)) {
-      throw new Error("Capture draft is outside this technician and device scope.");
+      throw new Error("El borrador de captura no pertenece a este técnico y dispositivo.");
     }
     if (!key.technicianId.trim() || !key.deviceId.trim() || !key.orderId.trim()) {
-      throw new Error("Capture draft requires technician, device, and order identity.");
+      throw new Error("El borrador de captura requiere técnico, dispositivo y orden.");
     }
     if (!CAPTURE_DRAFT_ACTIONS.includes(key.action)) {
-      throw new Error("Capture draft action is invalid.");
+      throw new Error("La acción del borrador de captura no es válida.");
     }
   }
 
@@ -945,6 +945,6 @@ function isPhysicalUnknownRecord(record: { status?: string; physicalStatus?: str
 
 function secureRandomUuid(): string {
   const uuid = globalThis.crypto?.randomUUID?.();
-  if (!uuid) throw new Error("Secure lease token generation is unavailable.");
+  if (!uuid) throw new Error("Este navegador no puede generar turnos de sincronización seguros.");
   return uuid;
 }
