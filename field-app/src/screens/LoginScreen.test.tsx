@@ -53,6 +53,20 @@ function setup(authenticate: IdentityPort["authenticate"]) {
 afterEach(() => { hooks.slots = []; vi.unstubAllGlobals(); });
 
 describe("login attempts", () => {
+  it("shows and hides the password without changing its value", () => {
+    const { render } = setup(vi.fn());
+    const toggle = () => render().find((node) => node.type === "button" && node.props.type === "button")!;
+    const password = () => render().find((node) => node.type === "input" && node.props.id === "login-password")!;
+    expect(password().props.type).toBe("password");
+    expect(toggle().props["aria-pressed"]).toBe(false);
+    (toggle().props.onClick as Function)();
+    expect(password().props.type).toBe("text");
+    expect(password().props.value).toBe("private-password");
+    expect(toggle().props["aria-pressed"]).toBe(true);
+    (toggle().props.onClick as Function)();
+    expect(password().props.type).toBe("password");
+  });
+
   it("rejects a duplicate submit before React renders busy state", async () => {
     const pending = deferred<Session>();
     const authenticate = vi.fn(() => pending.promise);
@@ -61,7 +75,7 @@ describe("login attempts", () => {
     const first = submit({ preventDefault() {} });
     const duplicate = submit({ preventDefault() {} });
     expect(authenticate).toHaveBeenCalledTimes(1);
-    expect(render().find((node) => node.type === "button")!.props.disabled).toBe(true);
+    expect(render().find((node) => node.type === "button" && node.props.type !== "button")!.props.disabled).toBe(true);
     pending.resolve(session);
     await Promise.all([first, duplicate]);
     expect(onAuthenticated).toHaveBeenCalledOnce();
@@ -79,7 +93,7 @@ describe("login attempts", () => {
     retry.reject(new Error("Sin conexión"));
     await attempt;
     expect(render().find((node) => node.props.role === "alert")!.props.children).toBe("Sin conexión");
-    expect(render().find((node) => node.type === "button")!.props.disabled).toBe(false);
+    expect(render().find((node) => node.type === "button" && node.props.type !== "button")!.props.disabled).toBe(false);
   });
 
   it.each([true, false])("remembers username only when preference is %s; never stores password", async (remember) => {

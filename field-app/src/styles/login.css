@@ -1,0 +1,175 @@
+/* Inicio de sesión (compartido por técnico y administración). Fuente única de sus estilos. */
+.login-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: var(--space-24);
+  background: var(--warm-bg);
+}
+
+.login-card {
+  display: grid;
+  width: min(400px, 100%);
+  gap: var(--space-24);
+  padding: var(--space-40);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-16);
+  background: var(--surface);
+  box-shadow: 0 16px 48px rgba(47, 43, 35, .06);
+}
+
+.login-card .app-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-8);
+}
+
+.login-card .app-brand strong {
+  color: var(--sepsa-orange);
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: .02em;
+}
+
+.login-card .app-brand span {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+.login-card h1 {
+  margin: calc(var(--space-12) * -1) 0 0;
+  color: var(--ink);
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.login-form {
+  display: grid;
+  gap: var(--space-16);
+  margin: 0;
+}
+
+.login-field {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.login-field > span,
+.login-field > label {
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 600;
+}
+
+.login-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-8);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.login-field input:hover {
+  border-color: var(--muted);
+}
+
+.login-field input:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.login-field input[aria-invalid="true"] {
+  border-color: var(--sepsa-red);
+}
+
+.login-field__control {
+  position: relative;
+}
+
+.login-field__control input {
+  padding-right: 96px;
+}
+
+.login-field__toggle {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  bottom: 2px;
+  min-width: 80px;
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-6);
+  color: var(--accent);
+  background: transparent;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 600;
+}
+
+.login-field__toggle:hover {
+  background: var(--accent-soft);
+}
+
+.login-field__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.login-form .checkbox-field {
+  margin-top: calc(var(--space-4) * -1);
+  color: var(--muted);
+}
+
+.login-form__error {
+  margin: 0;
+  padding: var(--space-12);
+  border: 1px solid color-mix(in srgb, var(--sepsa-red) 30%, transparent);
+  border-radius: var(--radius-8);
+  color: var(--sepsa-red);
+  background: var(--sepsa-red-soft);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 600;
+}
+
+.login-form__submit.primary-action {
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  margin-top: var(--space-4);
+  border-radius: var(--radius-8);
+}
+
+.login-card__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  text-align: center;
+}
+
+/* Móvil: sin tarjeta; el formulario ocupa la pantalla y queda alto, cerca del pulgar sin quedar tapado por el teclado. */
+@media (max-width: 560px) {
+  .login-shell {
+    align-items: start;
+    padding: calc(var(--space-64) + env(safe-area-inset-top)) var(--space-24) var(--space-24);
+  }
+
+  .login-card {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
