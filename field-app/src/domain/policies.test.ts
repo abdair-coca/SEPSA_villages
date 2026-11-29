@@ -96,17 +96,17 @@ describe("field domain policies", () => {
   });
 
   it("requires valid image evidence or a non-empty exception reason", () => {
-    expect(validateEvidence({ evidenceId: "image-1", orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: 2000, height: 2000, optimized: true }, undefined, { orderId: "order-1", operationId: "operation-1" })).toEqual({
+    expect(validateEvidence({ evidenceId: "image-1", orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: 2000, height: 2000, optimized: true }, undefined, { orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1" })).toEqual({
       valid: true,
       requiresOptimization: false,
     });
     expect(validateEvidence(undefined, "Camera unavailable").valid).toBe(true);
     expect(() => validateEvidence(undefined, "  ")).toThrowError(DomainError);
-    expect(() => validateEvidence({ evidenceId: "", orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: 1, height: 1, optimized: true }, undefined, { orderId: "order-1", operationId: "operation-1" })).toThrowError(DomainError);
-    expect(() => validateEvidence({ evidenceId: "image-2", orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: Number.NaN, height: 1, optimized: true }, undefined, { orderId: "order-1", operationId: "operation-1" })).toThrowError(DomainError);
-    expect(() => validateEvidence({ evidenceId: "image-3", orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: Number.POSITIVE_INFINITY, height: 1, optimized: true }, undefined, { orderId: "order-1", operationId: "operation-1" })).toThrowError(DomainError);
-    expect(() => validateEvidence({ evidenceId: "image-4", orderId: "other-order", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: 1, height: 1, optimized: true }, undefined, { orderId: "order-1", operationId: "operation-1" })).toThrowError(DomainError);
-    expect(() => validateEvidence({ evidenceId: "image-5", orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: 3000, height: 2000, optimized: false }, undefined, { orderId: "order-1", operationId: "operation-1" })).toThrowError(DomainError);
+    expect(() => validateEvidence({ evidenceId: "", orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: 1, height: 1, optimized: true }, undefined, { orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1" })).toThrowError(DomainError);
+    expect(() => validateEvidence({ evidenceId: "image-2", orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: Number.NaN, height: 1, optimized: true }, undefined, { orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1" })).toThrowError(DomainError);
+    expect(() => validateEvidence({ evidenceId: "image-3", orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: Number.POSITIVE_INFINITY, height: 1, optimized: true }, undefined, { orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1" })).toThrowError(DomainError);
+    expect(() => validateEvidence({ evidenceId: "image-4", orderId: "other-order", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: 1, height: 1, optimized: true }, undefined, { orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1" })).toThrowError(DomainError);
+    expect(() => validateEvidence({ evidenceId: "image-5", orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg", width: 3000, height: 2000, optimized: false }, undefined, { orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1" })).toThrowError(DomainError);
   });
 
   it("requires reading to match expected order meter", () => {
@@ -165,5 +165,60 @@ describe("admin active order lookup", () => {
     expect(findActiveOrderForSupply([activeOrder], "debtor-1")).toBe(activeOrder);
     expect(findActiveOrderForSupply([activeOrder], "other-debtor", "account-1")).toBe(activeOrder);
     expect(findActiveOrderForSupply([cancelledOrder], "debtor-1", "account-1")).toBeUndefined();
+  });
+});
+
+/** Regresiones de la revisión adversarial (D038): cada caso violaba una regla citada de la documentación activa. */
+describe("adversarial review regressions", () => {
+  const evidence = { evidenceId: "image-1", orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1", mimeType: "image/jpeg" as const, width: 100, height: 100, optimized: true };
+  const binding = { orderId: "order-1", operationId: "operation-1", technicianId: "tech-1", deviceId: "device-1" };
+  const code = (value: string) => expect.objectContaining({ code: value });
+
+  // RULES.md: "Lectura final, GPS y evidencia deben ser reales y vinculados a orden, técnico, dispositivo y operación."
+  it("rejects evidence when the binding omits the technician or the device", () => {
+    for (const field of ["technicianId", "deviceId"] as const) {
+      const partial = { ...binding, [field]: undefined } as unknown as typeof binding;
+      expect(() => validateEvidence({ ...evidence, [field]: "other" }, undefined, partial)).toThrowError(code("EVIDENCE_BINDING_MISMATCH"));
+    }
+  });
+
+  // RULES.md: "...vinculados a orden, técnico, dispositivo y operación." Un id vacío no vincula nada.
+  it("rejects evidence whose operation id is empty even if the binding is empty too", () => {
+    expect(() => validateEvidence({ ...evidence, operationId: "" }, undefined, { ...binding, operationId: "" })).toThrowError(code("EVIDENCE_BINDING_MISMATCH"));
+  });
+
+  // cuts.md: "La orden debe estar asignada, en `GENERADO` y sin reclamación física." "" representa una orden sin asignar.
+  it("never treats an unassigned order as assigned to a technician without identity", () => {
+    expect(() => assertCutEligible({ ...generatedOrder, assignedTechnicianId: "" }, "")).toThrowError(code("ORDER_NOT_ASSIGNED"));
+    expect(() => assertCutEligible({ ...generatedOrder, assignedTechnicianId: "  " }, "  ")).toThrowError(code("ORDER_NOT_ASSIGNED"));
+  });
+
+  // cuts.md: "El estado de sync puede cambiar, pero los datos físicos y la identidad del técnico no se reemplazan en reintentos."
+  it("rejects replacing the field capture of a recorded operation", () => {
+    const recorded = { ...operation, fieldCapture: validFieldCapture };
+    const replaced = { ...recorded, fieldCapture: { ...validFieldCapture, reading: { ...validFieldCapture.reading, value: 999 } } };
+    expect(() => assertHistoricalOperationImmutable(recorded, replaced)).toThrowError(code("OPERATION_IMMUTABLE"));
+    expect(() => assertHistoricalOperationImmutable(recorded, { ...recorded, fieldCapture: structuredClone(validFieldCapture), syncStatus: "synced" })).not.toThrow();
+    // Añadir una captura donde no la había, o un dato extra dentro de ella, también la reemplaza.
+    expect(() => assertHistoricalOperationImmutable(operation, recorded)).toThrowError(code("OPERATION_IMMUTABLE"));
+    const withExtraReason = { ...validFieldCapture, location: { ...validFieldCapture.location, exceptionReason: "nuevo motivo" } };
+    expect(() => assertHistoricalOperationImmutable(recorded, { ...recorded, fieldCapture: withExtraReason })).toThrowError(code("OPERATION_IMMUTABLE"));
+    // El orden de las claves y una clave explícitamente undefined no son cambios de datos.
+    const { reading, location, cutType, nearbyMeters } = validFieldCapture;
+    const reordered: FieldCapture = { nearbyMeters, cutType, location: { ...location, exceptionReason: undefined }, reading };
+    expect(() => assertHistoricalOperationImmutable(recorded, { ...recorded, fieldCapture: reordered })).not.toThrow();
+  });
+
+  // cuts.md: "La excepción existente sin foto conserva motivo y auditoría."
+  it("rejects removing the exception reason of a recorded operation", () => {
+    const recorded = { ...operation, exceptionReason: "Sin cámara disponible" };
+    expect(() => assertHistoricalOperationImmutable(recorded, { ...recorded, exceptionReason: undefined })).toThrowError(code("OPERATION_IMMUTABLE"));
+  });
+
+  // cuts.md: "El éxito visual aparece solo después de verificar persistencia local."
+  it("does not report a confirmed cut without durable local persistence", () => {
+    const order = { ...generatedOrder, status: "EJECUTADO" as const, physicalStatus: "CONFIRMED" as const };
+    expect(cutCompletionOutcome(false, order)).toBeUndefined();
+    expect(cutCompletionOutcome(true, order)).toBe("confirmed");
   });
 });

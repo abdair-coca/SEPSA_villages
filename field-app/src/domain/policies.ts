@@ -47,9 +47,9 @@ export function assertCan(session: Session, action: AuthorizedAction): void {
   }
 }
 
-/** Un técnico solo opera órdenes asignadas a él. */
+/** Un técnico solo opera órdenes asignadas a él. Un `assignedTechnicianId` vacío es una orden sin asignar. */
 export function assertAssignedOrder(order: WorkOrder, technicianId: string): void {
-  if (order.assignedTechnicianId !== technicianId) {
+  if (!order.assignedTechnicianId?.trim() || order.assignedTechnicianId !== technicianId) {
     throw new DomainError("La orden no está asignada a este técnico.", "ORDER_NOT_ASSIGNED");
   }
 }
@@ -138,6 +138,10 @@ export function assertReconnectionEligible(order: WorkOrder, technicianId: strin
   }
 }
 
+/** Vínculo obligatorio de una foto: orden, operación, técnico y dispositivo (`docs/RULES.md`). Ninguno puede ir vacío. */
+type EvidenceBinding = { orderId: string; operationId: string; technicianId: string; deviceId: string };
+const EVIDENCE_BINDING_FIELDS = ["orderId", "operationId", "technicianId", "deviceId"] as const;
+
 /**
  * Valida una foto de evidencia o, si no hay foto, exige una excepción con motivo.
  * La foto debe estar ligada a la misma orden/operación/técnico/dispositivo (`binding`), ser JPEG o PNG,
@@ -146,7 +150,7 @@ export function assertReconnectionEligible(order: WorkOrder, technicianId: strin
 export function validateEvidence(
   evidence: EvidenceReference | undefined,
   exceptionReason?: string,
-  binding?: { orderId: string; operationId: string; technicianId?: string; deviceId?: string },
+  binding?: EvidenceBinding,
 ): { valid: true; requiresOptimization: boolean } {
   if (!evidence) {
     if (!exceptionReason?.trim()) {
@@ -164,13 +168,7 @@ export function validateEvidence(
   if (typeof evidence.evidenceId !== "string" || !evidence.evidenceId.trim()) {
     throw new DomainError("Se requiere el identificador de la evidencia.", "EVIDENCE_ID_REQUIRED");
   }
-  if (
-    !binding ||
-    evidence.orderId !== binding.orderId ||
-    evidence.operationId !== binding.operationId ||
-    (binding.technicianId !== undefined && evidence.technicianId !== binding.technicianId) ||
-    (binding.deviceId !== undefined && evidence.deviceId !== binding.deviceId)
-  ) {
+  if (!binding || EVIDENCE_BINDING_FIELDS.some((field) => !binding[field]?.trim() || evidence[field] !== binding[field])) {
     throw new DomainError("La evidencia está ligada a otra operación.", "EVIDENCE_BINDING_MISMATCH");
   }
   if (evidence.mimeType !== "image/jpeg" && evidence.mimeType !== "image/png") {
@@ -221,9 +219,21 @@ export function nextOrderState(
   return next;
 }
 
+/** Igualdad estructural de datos planos: ignora el orden de las claves y las claves con `undefined`. */
+function sameData(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object" || a === null || b === null || Array.isArray(a) !== Array.isArray(b)) return false;
+  const definedKeys = (value: object) => Object.entries(value).filter(([, item]) => item !== undefined).map(([key]) => key);
+  const keysA = definedKeys(a);
+  const keysB = definedKeys(b);
+  return keysA.length === keysB.length
+    && keysA.every((key) => sameData((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
+}
+
 /**
- * La identidad de una operación ya registrada (quién, dónde, cuándo, qué) no se reescribe. Solo pueden
- * avanzar campos de sincronización; así una corrección nunca borra el hecho físico original.
+ * La identidad de una operación ya registrada (quién, dónde, cuándo, qué), su captura de campo y el motivo de
+ * su excepción no se reescriben (`docs/features/cuts.md`). Solo avanzan estados y campos de sincronización; así
+ * una corrección nunca borra el hecho físico original.
  */
 export function assertHistoricalOperationImmutable(
   previous: OperationRecord,
@@ -240,11 +250,10 @@ export function assertHistoricalOperationImmutable(
     "effectiveAt",
     "technicianNameSnapshot",
     "demora",
+    "exceptionReason",
   ];
-  for (const field of immutableFields) {
-    if (previous[field] !== replacement[field]) {
-      throw new DomainError("La identidad de una operación histórica no puede cambiarse.", "OPERATION_IMMUTABLE");
-    }
+  if (immutableFields.some((field) => previous[field] !== replacement[field]) || !sameData(previous.fieldCapture, replacement.fieldCapture)) {
+    throw new DomainError("La identidad de una operación histórica no puede cambiarse.", "OPERATION_IMMUTABLE");
   }
 }
 
@@ -350,11 +359,12 @@ export function isUsable(mode: ConnectivityMode): boolean {
 }
 
 /**
- * Resultado de un corte para mostrar al técnico: confirmado solo si la orden ya figura EJECUTADO/CONFIRMED;
- * `review` si el resultado físico es incierto; `pending` si quedó guardado localmente pero sin confirmar.
+ * Resultado de un corte para mostrar al técnico: confirmado solo si quedó guardado localmente y la orden ya
+ * figura EJECUTADO/CONFIRMED (el éxito visual exige persistencia local, `docs/features/cuts.md`); `review` si
+ * el resultado físico es incierto; `pending` si quedó guardado localmente pero sin confirmar.
  */
 export function cutCompletionOutcome(durable: boolean, order?: WorkOrder): "confirmed" | "pending" | "review" | undefined {
-  if (order?.status === "EJECUTADO" && order.physicalStatus === "CONFIRMED") return "confirmed";
+  if (durable && order?.status === "EJECUTADO" && order.physicalStatus === "CONFIRMED") return "confirmed";
   if (order?.physicalStatus === "PHYSICAL_UNKNOWN") return "review";
   return durable ? "pending" : undefined;
 }
