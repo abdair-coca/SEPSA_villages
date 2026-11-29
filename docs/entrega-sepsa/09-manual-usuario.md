@@ -1,7 +1,7 @@
 # 09. Manual de usuario
 
-Fuente: pantallas y etiquetas de `field-app/src/` (estado al 2026-10-12) y la guía de campo del piloto.
-Fecha: 2026-10-13
+Fuente: pantallas y etiquetas de `field-app/src/` (estado al 2026-11-29) y la guía de campo del piloto.
+Fecha: 2026-11-29
 Estado: entrega, copia fechada. Describe la interfaz tal como está hoy.
 
 **Regla principal: sin autorización en línea vigente, no hay corte.** Sin conexión se puede trabajar y registrar una visita, pero no se corta.
@@ -30,9 +30,9 @@ Las capturas de este manual son del modo simulado, con datos de demostración, n
 
 ## 2. Técnico de campo
 
-**Antes de salir (con internet).** Conectarse, abrir **SEPSA Campo**, pulsar **Enviar pendientes y actualizar** para descargar las órdenes, y revisar que la cabecera muestre **Red disponible**. No borrar los datos del navegador: ahí están las órdenes y las operaciones pendientes.
+**Antes de salir (con internet).** Conectarse, abrir **SEPSA Campo**, pulsar **Sincronizar** en **Jornada de campo** para enviar lo pendiente y descargar las órdenes, y revisar que la cabecera muestre **Red disponible**. No borrar los datos del navegador: ahí están las órdenes y las operaciones pendientes.
 
-**Jornada.** La pantalla **Jornada de campo** muestra la **Orden actual** y permite **Abrir orden** y **Marcar incidencia**. La barra inferior tiene **Inicio**, **Mis órdenes**, **Mapa** y **Pendientes**.
+**Jornada.** La pantalla **Jornada de campo** muestra el estado del envío (**Todo enviado** o las operaciones por enviar), la **Siguiente orden** y permite **Abrir orden**, **Ver en mapa** y **Marcar incidencia**. **Mis órdenes** lista todas las órdenes asignadas con filtros por estado. La barra inferior tiene **Inicio**, **Mis órdenes**, **Mapa** y **Pendientes**.
 
 ![Jornada de campo](img/tecnico-inicio-390.png) ![Detalle de la orden con Registrar corte](img/tecnico-detalle-390.png) ![Excepción de foto con justificación obligatoria](img/tecnico-excepcion-foto-390.png)
 

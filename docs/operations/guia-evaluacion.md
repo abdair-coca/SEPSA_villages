@@ -25,7 +25,7 @@ Esta guía no incluye credenciales. Las cuentas de evaluación se entregan por s
 
 | Caso | Cómo probarlo | Resultado esperado |
 |---|---|---|
-| Descarga de órdenes | Pulsar **Enviar pendientes y actualizar** con la cabecera en **Red disponible**. | Aparecen las órdenes asignadas al técnico. |
+| Descarga de órdenes | Pulsar **Sincronizar** en **Jornada de campo** con la cabecera en **Red disponible**. | Aparecen las órdenes asignadas al técnico. |
 | Registro de visita | Registrar una visita con foto. | La visita queda sincronizada y el administrador la ve en la auditoría. |
 | Corte completo | Registrar corte: lectura, GPS, foto y **Confirmar corte**. | La orden pasa a corte confirmado. |
 | Reconexión | Con un corte confirmado, **Preparar reconexión** y confirmar. | La orden pasa a reconexión confirmada. |
@@ -35,7 +35,7 @@ Esta guía no incluye credenciales. Las cuentas de evaluación se entregan por s
 
 | Caso | Cómo probarlo | Resultado esperado |
 |---|---|---|
-| Visita sin conexión | Activar modo avión; registrar una visita con foto. | Queda guardada en el celular. Al volver la red, aparece en **Enviar pendientes y actualizar** y se sincroniza. |
+| Visita sin conexión | Activar modo avión; registrar una visita con foto. | Queda guardada en el celular. Al volver la red, se sincroniza sola o con **Sincronizar**, y aparece como **Sincronizado** en **Pendientes**. |
 | Corte sin conexión | Confirmar un corte sin red. | **No se corta.** La app registra una visita y dice que el corte no quedó autorizado. |
 | Reinicio entre captura y envío | Registrar una visita, cerrar la app, reabrirla y sincronizar. | La visita sigue en la cola y se sincroniza. |
 

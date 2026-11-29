@@ -1,12 +1,14 @@
 # Guía de diseño de interfaz
 
-Esta guía define el lenguaje visual vigente de la aplicación y las reglas obligatorias para nuevas pantallas y features. La implementación de referencia está en `field-app/src/styles/tokens.css`, `field-app/src/styles/app.css` y `field-app/src/styles/`; los cambios visuales deben conservar coherencia con el shell compartido de administración y campo.
+Esta guía define el lenguaje visual vigente de la aplicación y las reglas obligatorias para nuevas pantallas y features. La implementación de referencia está en `field-app/src/styles/tokens.css`, `field-app/src/styles/app.css` y las hojas `field-*.css` y `login.css` de `field-app/src/styles/`; los cambios visuales deben conservar coherencia con el shell compartido de administración y campo.
 
 ## Dirección visual
 
 - Interfaz operativa, sobria y cálida: fondos crema, superficies claras, texto de alto contraste y naranja SEPSA para acciones principales.
 - Priorizar lectura rápida de órdenes, clientes, suministros, estados y acciones. La decoración nunca debe competir con información necesaria para trabajar.
 - Usar los componentes y patrones existentes antes de introducir una variante nueva: `AppHeader`, `UiState`, `Notification`, `AppModal`, `SearchField` y `PaginationControls` son referencias compartidas.
+- Todo texto visible está en español, incluidos los errores que llegan desde el backend o la base local. Un código de error se muestra con su título en español y el código entre paréntesis para soporte (`errorCodeLabel`, D039).
+- Sin texto redundante: no repetir el título en una etiqueta superior ni explicar con un subtítulo lo que la pantalla ya muestra. Los identificadores internos (orden, CUC, operación, dispositivo) no van en tarjetas ni cabeceras; van en la pestaña **Datos** del detalle, en `title`/`aria-label` o en el menú de cuenta.
 - Esta guía describe la UI; las reglas de producto, seguridad y operación siguen siendo las de [`RULES.md`](RULES.md). La interfaz nunca sustituye autorización ni validación en la capa autoritativa.
 
 ## Paleta vigente
@@ -78,15 +80,20 @@ Antes de considerar lista una feature visual, debe cumplir todos estos puntos:
 
 - El shell compartido conserva marca, contexto, conectividad y cuenta; las acciones y el título pertenecen al contexto de la pantalla.
 - A partir del breakpoint de `1000px`, los diseños de contenido y panel lateral pasan a una sola columna.
+- En móvil el shell es una barra plana de borde a borde (56 px más el área segura); en escritorio conserva la cabecera flotante.
+- En móvil las listas del técnico se recorren con scroll, sin paginar de a un elemento: **Mis órdenes**, **Pendientes** y los datos, kardex y actividad del detalle (D039). En escritorio **Mis órdenes** pagina de 5 en 5. Los filtros de estado son chips siempre visibles, en una fila desplazable en móvil.
+- Las tarjetas de lista son tocables completas: el nombre es el botón y su área cubre la tarjeta (`.order-row__open::after`).
+- El detalle de orden en móvil es una pantalla de app: identidad y pestañas fijas arriba, contenido con scroll y acciones fijas abajo, sobre la navegación inferior.
 - Las tablas de datos de solo lectura se convierten en tarjetas por debajo de `760px`: cada celda lleva `data-label` con el nombre de su columna, y el encabezado de la tabla se oculta. Las operaciones por conciliar no usan tabla: son tarjetas paginadas en un diálogo que se abre desde el menú de cuenta, y sus contadores muestran solo cifras (D024).
 - En móvil se usa la navegación inferior existente, se respetan áreas seguras y las listas/detalles se adaptan al flujo de una sola tarea.
 - Captura de campo y mapas pueden usar superficies de pantalla completa cuando el flujo existente lo requiera; deben mantener acción primaria visible, manejo de teclado/foco y salida clara.
-- Antes de crear navegación o un layout móvil nuevo, comprobar si el patrón equivalente ya está implementado en `FieldApp.tsx` y `styles.css`.
+- Antes de crear navegación o un layout móvil nuevo, comprobar si el patrón equivalente ya está implementado en `FieldApp.tsx` y en las hojas `field-*.css`.
 
 ## Fuentes y mantenimiento
 
 - Tokens y tema: [`../field-app/src/styles/tokens.css`](../field-app/src/styles/tokens.css).
 - Estilos compartidos y responsivos: [`../field-app/src/styles/app.css`](../field-app/src/styles/app.css) y [`../field-app/src/styles/`](../field-app/src/styles/).
+- Pantallas del técnico, una hoja por pantalla: `field-navigation.css` (navegación inferior), `field-home.css` (inicio y bloque de sincronización), `field-orders.css` (Mis órdenes), `field-order-review.css` (detalle móvil) y `field-capture.css` (captura por pasos). Inicio de sesión: `login.css`. Las hojas `tech-*.css` restantes son estilos históricos de mapa, cola, detalle de escritorio y diálogos; al tocar una pantalla, sus reglas pasan a su hoja `field-*.css` y se borran las que quedan sin uso.
 - Shell y componentes: `field-app/src/components/AppHeader.tsx` y, en `field-app/src/components/common/`, `UiState.tsx`, `Modal.tsx`, `SearchField.tsx` y `PaginationControls.tsx`.
 - Reglas de operación, offline y autorización: [`RULES.md`](RULES.md), [`features/cuts.md`](features/cuts.md) y [`features/synchronization.md`](features/synchronization.md).
 

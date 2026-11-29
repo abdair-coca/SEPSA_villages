@@ -10,8 +10,8 @@ Para técnicos que usan SEPSA Campo en el celular, con y sin conexión. Sustituy
 
 1. Conéctate a WiFi o datos.
 2. Abre SEPSA Campo desde el icono de la app, no desde un mensaje.
-3. Pulsa **Enviar pendientes y actualizar**. Envía lo pendiente y descarga tus órdenes asignadas. Para descargarlas necesitas internet.
-4. Revisa que la cabecera diga **Red disponible** y que aparezca tu **Orden actual**.
+3. En **Jornada de campo**, pulsa **Sincronizar**. Envía lo pendiente y descarga tus órdenes asignadas. Para descargarlas necesitas internet.
+4. Revisa que la cabecera diga **Red disponible** y que aparezca tu **Siguiente orden**.
 
 ## 2. En campo (sin internet)
 
@@ -70,14 +70,14 @@ Pulsa **Registrar visita**. Una visita registra tu presencia en el domicilio. No
 | Pendiente | Guardada en el celular, esperando envío. |
 | Sincronizando | Se está enviando. |
 | Sincronizado | El servidor confirmó la operación. |
-| Falló | No se envió. Pulsa **Reintentar envío**. Se reenvía la misma operación, sin duplicarla. |
+| Falló | No se envió. En **Pendientes**, pulsa **Reintentar** en la operación. Se reenvía la misma operación, sin duplicarla. |
 | Revisión humana · no reenviar | El resultado no está claro. No repitas la acción. Avisa a tu supervisor. |
 
 ## 7. Si algo falla
 
-- **No veo órdenes.** Necesitas internet una vez. Vuelve a WiFi, abre **Jornada de campo** y pulsa **Enviar pendientes y actualizar**.
+- **No veo órdenes.** Necesitas internet una vez. Vuelve a WiFi, abre **Jornada de campo** y pulsa **Sincronizar**.
 - **La sesión venció.** Vuelve a entrar con internet y pulsa **Verificar con servidor** en la operación pendiente. Tus datos pendientes siguen en el celular.
-- **Falló un envío.** Pulsa **Reintentar envío**.
+- **Falló un envío.** En **Pendientes**, pulsa **Reintentar** en la operación, o **Sincronizar** en **Jornada de campo**.
 - **Revisión humana · no reenviar** o **En revisión.** No repitas la acción física. Avisa a tu supervisor.
 
 ## 8. Tus datos y tu sesión
