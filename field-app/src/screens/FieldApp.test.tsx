@@ -185,11 +185,11 @@ describe("FieldApp SSR shell", () => {
     const store = await readyStore("ui-ready");
     const home = html(store);
     expect(home).toContain("jornada de campo");
-    expect(home).toContain("enviar pendientes y actualizar");
+    expect(home).toContain("sincronizar");
+    expect(home).toContain("todo enviado");
     expect(home).toContain("por ejecutar");
-    expect(home).toContain("desktop-sync-activity-panel");
-    expect(home).toContain("no hay operaciones pendientes.");
     expect(home).toContain("actividad reciente");
+    expect(home).toContain("app-header__account-detail");
     expect(home).not.toContain("trabajo de hoy");
     expect(home).not.toContain("tu jornada");
     expect(home).not.toContain("primero resuelve la orden actual");
@@ -203,7 +203,7 @@ describe("FieldApp SSR shell", () => {
     expect(orders).toContain("ord-24017");
     expect(orders).toContain('data-variant="minimal"');
     expect(orders).not.toContain("<h1>jornada de campo</h1>");
-    expect(orders).toContain("enviar pendientes y actualizar");
+    expect(orders).toContain("sincronizar ahora");
     store.selectOrder("ORD-24017");
     const generated = html(store);
     expect(generated).toContain("detalle de ord-24017");
@@ -235,10 +235,10 @@ describe("FieldApp SSR shell", () => {
     const markup = html(store);
 
     expect(store.getSnapshot().tab).toBe("home");
-    expect(markup).toContain("current-order-card");
-    expect(markup).toContain("operational-summary");
-    expect(markup).toContain("current-order-card__map");
-    expect(markup).toContain("current-order-card__map-action");
+    expect(markup).toContain("home-order");
+    expect(markup).toContain("home-summary");
+    expect(markup).toContain("home-order__map");
+    expect(markup).toContain("home-order__map-action");
     expect(markup).toContain("desktop-navigation");
     expect(markup).toContain("navegación principal de escritorio");
     expect(markup).toContain("bottom-navigation");
@@ -246,7 +246,7 @@ describe("FieldApp SSR shell", () => {
     expect(markup).toContain("mis órdenes");
     expect(markup).toContain("mapa");
     expect(markup).toContain("pendientes");
-    expect(markup).toContain("no hay operaciones pendientes.");
+    expect(markup).toContain("todo enviado");
     expect(markup).toContain("abrir orden");
     expect(markup).not.toContain("registrar corte</button>");
     expect((markup.match(/class="primary-action/g) ?? []).length).toBe(1);
@@ -466,8 +466,7 @@ describe("FieldApp SSR shell", () => {
     store.setTab("queue");
     const shellMarkup = html(store);
     expect(shellMarkup).toContain("data-variant=\"minimal\"");
-    expect(shellMarkup).toContain("enviar pendientes y actualizar");
-    expect(shellMarkup).toContain("reintentar envío");
+    expect(shellMarkup).toContain("sincronizar ahora");
   });
 
   it("uses reusable notification with a quiet link to pending operations", async () => {
@@ -500,7 +499,7 @@ describe("FieldApp SSR shell", () => {
     const store = await readyStore("ui-scope");
     const markup = html(store);
     expect(markup).not.toMatch(/pago/);
-    expect(markup).toContain("current-order-card__map");
+    expect(markup).toContain("home-order__map");
     expect(markup).toContain("field-map-container");
     expect(markup).not.toContain("datos de demostración");
     expect(markup).not.toContain("operaciones sincronizadas");

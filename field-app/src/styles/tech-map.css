@@ -428,7 +428,7 @@
   flex-shrink: 0;
 }
 
-.btn-center-map, .btn-tracking, .btn-fit-orders, .btn-network-retry{
+.btn-center-map, .btn-tracking, .btn-fit-orders {
   display: inline-flex;
   align-items: center;
   gap: 6px;

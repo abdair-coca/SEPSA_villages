@@ -11,7 +11,7 @@ import { BrowserConnectivity } from "../adapters/browser/connectivity";
 import type { ConnectivityMode, ActionKind } from "../domain/types";
 import type { ServerRecordSource } from "../ports/technician-record";
 import { AppHeader, type AppHeaderRoleSwitch } from "../components/AppHeader";
-import { IconDevice, IconDownload, IconRefresh, IconUser } from "../components/common/Icons";
+import { IconRefresh } from "../components/common/Icons";
 import { NOTIFICATION_AUTO_DISMISS_MS, Notification, shouldAutoDismissNotification } from "../components/common/Notification";
 import { AppStateCard } from "../components/common/UiState";
 import { OrderDetail } from "../components/OrderDetail";
@@ -138,6 +138,8 @@ export function FieldApp({
         setAssignedRefreshError(undefined);
       } else if (store.getSnapshot().syncItems.some((item) => item.status !== "synced")) {
         setAssignedRefreshError("Sin conexión. Las operaciones pendientes siguen guardadas en este dispositivo.");
+      } else {
+        setAssignedRefreshError("Sin conexión. Vuelve a intentar cuando tengas señal.");
       }
     } catch (error) {
       setAssignedRefreshError(error instanceof Error ? error.message : "No pudimos completar la sincronización.");
@@ -146,6 +148,7 @@ export function FieldApp({
     }
   };
 
+  const isSyncing = isProbingNetwork || isRefreshingAssigned;
   const modeLabel = state.mode === "online" ? "Red disponible" : state.mode === "weak" ? "Señal débil" : "Sin conexión";
   const openPendingQueue = () => {
     if (state.message) setDismissedMessage(state.message);
@@ -158,77 +161,38 @@ export function FieldApp({
       <AppHeader
         role="field"
         title="Jornada de campo"
-        description="Órdenes asignadas, ejecución de cortes y sincronización en terreno."
-        user={{ displayName: technicianName ?? technicianId, roleLabel: "Técnico" }}
+        description=""
+        user={{ displayName: technicianName ?? technicianId, roleLabel: "Técnico", detail: `Dispositivo ${shortTechnicalId(deviceId)}` }}
         variant={state.tab === "home" ? "standard" : "minimal"}
         viewKey={state.tab}
         onLogout={onLogout}
         roleSwitch={roleSwitch ? { ...roleSwitch, disabled: roleSwitch.disabled || Boolean(state.busyAction) || isRefreshingAssigned || isProbingNetwork } : undefined}
-        context={state.tab === "home" ? (
-          <div className="field-header-context-card">
-            <div className="field-header-context__item">
-              <span className="field-header-context__icon" aria-hidden="true"><IconDevice /></span>
-              <span className="field-header-context__copy">
-                <span className="field-header-context__label">Dispositivo</span>
-                <strong>{shortTechnicalId(deviceId)}</strong>
-              </span>
-            </div>
-            <span className="field-header-context__divider" aria-hidden="true" />
-            <div className="field-header-context__item">
-              <span className="field-header-context__icon" aria-hidden="true"><IconUser /></span>
-              <span className="field-header-context__copy">
-                <span className="field-header-context__label">Técnico</span>
-                <strong>{technicianName ?? technicianId}</strong>
-              </span>
-            </div>
-          </div>
-        ) : undefined}
         status={{
           tone: state.mode === "online" ? "positive" : state.mode === "weak" ? "warning" : "negative",
           label: modeLabel,
         }}
         menuActions={state.tab !== "home" ? [
           {
-            id: "sync-and-refresh",
-            label: "Enviar pendientes y actualizar",
-            busyLabel: "Enviando y actualizando…",
-            icon: <IconDownload />,
-            busy: isRefreshingAssigned,
-            onSelect: () => void handleRefreshAssigned(),
-          },
-          {
             id: "retry",
-            label: "Reintentar envío",
-            busyLabel: "Probando…",
+            label: "Sincronizar ahora",
+            busyLabel: "Sincronizando…",
             icon: <IconRefresh />,
-            busy: isProbingNetwork,
+            busy: isSyncing,
             onSelect: () => void handleRetryConnection(),
           },
         ] : undefined}
-        actions={state.tab === "home" ? <div className="header-action-row">
-          <button type="button" className="header-refresh-button" onClick={() => void handleRefreshAssigned()} disabled={isRefreshingAssigned}>
-            <IconDownload />
-            <span>{isRefreshingAssigned ? "Enviando y actualizando…" : "Enviar pendientes y actualizar"}</span>
-          </button>
-          <div className="header-action-row__secondary">
-            <LastUpdateDisplay
-              timestamp={state.lastRefreshAt ?? state.package?.downloadedAt}
-              isRefreshing={isProbingNetwork || isRefreshingAssigned}
-              onRefresh={() => void handleRefreshAssigned()}
-            />
-            <button
-              type="button"
-              className={`btn-network-retry ${isProbingNetwork ? "is-probing" : ""}`}
-              onClick={handleRetryConnection}
-              disabled={isProbingNetwork}
-              title="Reintentar envío de operaciones pendientes"
-              aria-label="Reintentar envío"
-            >
-              <span className="retry-icon" aria-hidden="true"><IconRefresh /></span>
-              <span>{isProbingNetwork ? "Probando…" : "Reintentar envío"}</span>
+        actions={state.tab === "home" ? (
+          <div className={`home-sync home-sync--${pending ? "pending" : "clear"}`} role="group" aria-label="Sincronización">
+            <div className="home-sync__status" aria-live="polite">
+              <strong>{pending ? `${pending} ${pending === 1 ? "operación" : "operaciones"} por enviar` : "Todo enviado"}</strong>
+              <LastUpdateDisplay timestamp={state.lastRefreshAt ?? state.package?.downloadedAt} isRefreshing={isSyncing} />
+            </div>
+            <button type="button" className="home-sync__action" onClick={() => void handleRetryConnection()} disabled={isSyncing} aria-busy={isSyncing || undefined}>
+              <IconRefresh />
+              <span>{isSyncing ? "Sincronizando…" : "Sincronizar"}</span>
             </button>
           </div>
-        </div> : undefined}
+        ) : undefined}
       />
       {state.message && dismissedMessage !== state.message ? (
         <Notification

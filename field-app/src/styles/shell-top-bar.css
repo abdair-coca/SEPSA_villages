@@ -8,18 +8,9 @@
   transform: none;
 }
 
-.field-app .header-refresh-button{display: inline-flex;min-height: 40px;align-items: center;justify-content: center;gap: var(--space-8);padding: 0 var(--space-16);border: 1px solid var(--accent);border-radius: var(--radius-6);font-size: 14px;line-height: 20px;font-weight: 700}
-
-.field-app .header-refresh-button svg{
-  width: 16px;
-  height: 16px;
-}
-
 .field-app .workbench{
   padding-top: var(--space-24);
 }
-
-@media (max-width: 760px){}
 
 @media (max-width: 560px){.field-app .header-context{
     flex-wrap: wrap;

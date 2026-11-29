@@ -400,8 +400,7 @@
   color: var(--header-ink);
 }
 
-.app-header.app-shell[data-shell="shared"] .app-header__actions,
-.app-header.app-shell[data-shell="shared"] .header-action-row {
+.app-header.app-shell[data-shell="shared"] .app-header__actions {
   display: flex;
   min-width: 0;
   align-items: center;
@@ -474,8 +473,7 @@
     line-height: 36px;
   }
 
-  .app-header.app-shell[data-shell="shared"] .app-header__actions,
-  .app-header.app-shell[data-shell="shared"] .header-action-row {
+  .app-header.app-shell[data-shell="shared"] .app-header__actions {
     justify-content: flex-start;
   }
 }
@@ -566,8 +564,9 @@
     font-size: 17px;
   }
 
+  /* El estado de red pesa más que el nombre del área: a este ancho se oculta el área. */
   .app-header.app-shell[data-shell="shared"] .app-brand span {
-    letter-spacing: .12em;
+    display: none;
   }
 
   .app-header__topbar-actions {
@@ -575,7 +574,7 @@
   }
 
   .app-header.app-shell[data-shell="shared"] .app-status-badge {
-    max-width: 108px;
+    max-width: 160px;
     overflow: hidden;
   }
 

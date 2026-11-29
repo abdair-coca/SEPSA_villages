@@ -9,6 +9,8 @@ import { BrandLockup } from "./common/BrandLockup";
 export interface AppHeaderUser {
   displayName: string;
   roleLabel: string;
+  /** Dato de soporte bajo el rol (p. ej. el dispositivo del técnico). */
+  detail?: string;
 }
 
 export type AppHeaderStatusTone = "positive" | "warning" | "negative";
@@ -152,6 +154,7 @@ export function AppHeader(props: AppHeaderProps) {
                 <div className="app-header__account-info">
                   <strong>{props.user.displayName}</strong>
                   <span>{props.user.roleLabel}</span>
+                  {props.user.detail ? <span className="app-header__account-detail">{props.user.detail}</span> : null}
                 </div>
                 {props.roleSwitch ? (
                   <div className="app-header__menu-actions" role="group" aria-label="Rol activo">
@@ -232,7 +235,7 @@ function HeaderTitle({ title, description }: { title: string; description: strin
   return (
     <div className="app-header__heading">
       <h1>{title}</h1>
-      <p className="app-header__description">{description}</p>
+      {description ? <p className="app-header__description">{description}</p> : null}
     </div>
   );
 }

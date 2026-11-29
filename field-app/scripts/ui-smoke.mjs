@@ -102,16 +102,16 @@ try {
   await logout();
   await viewport(390, 844);
   await login("camila.simulated", "SIMULATED-camila-003");
-  await waitFor(`document.querySelector('.current-order-card') !== null`);
+  await waitFor(`document.querySelector('.home-order') !== null`);
   await screenshot("home-390");
   if (!baseline) {
     for (const width of [360, 390]) await assertMobileNotification(width);
   }
   if (!baseline) {
     await viewport(1280, 900);
-    await click(".current-order-card__navigation button:last-child");
-    const customer = await evaluate(`document.querySelector('.current-order-card__identity p').textContent`);
-    await click(".current-order-card__map-action");
+    await click(".home-order__navigation button:last-child");
+    const customer = await evaluate(`document.querySelector('.home-order__identity h2').textContent`);
+    await click(".home-order__map-action");
     await waitFor(`document.querySelector('.map-page .map-order-marker--selected') !== null`);
     assert.equal(await evaluate(`document.querySelector('.map-page .map-order-marker--selected .map-order-marker__label').textContent`), customer, "Map keeps clicked current order");
     observations.push({ check: "map-keeps-current-order", passed: true });
@@ -180,8 +180,8 @@ try {
     await waitFor(`document.querySelector('.capture-wizard') === null`);
   }
   await navigate("Inicio");
-  await waitFor(`document.querySelector('.current-order-card') !== null`);
-  await click(".current-order-card .tertiary-action");
+  await waitFor(`document.querySelector('.home-order') !== null`);
+  await click(".home-order__incident");
   await waitFor(`document.querySelector('.capture-wizard input[type="checkbox"]') !== null`);
   await click(".capture-wizard input[type=checkbox]");
   await click(".capture-wizard__footer .primary-action");
@@ -207,8 +207,8 @@ try {
   await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   if (!baseline) assert.equal(await evaluate(`getComputedStyle(document.querySelector('.capture-wizard')).animationName`), "none");
   await cdp.send("Page.reload", {});
-  await waitFor(`document.querySelector('.current-order-card') !== null`);
-  await click(".current-order-card .tertiary-action");
+  await waitFor(`document.querySelector('.home-order') !== null`);
+  await click(".home-order__incident");
   await waitFor(`document.querySelector('.capture-wizard input[type=checkbox]')?.checked === true`);
   await click(".capture-wizard__footer .primary-action");
   await waitFor(`document.querySelector('.capture-wizard textarea')?.value.includes('comprobación local')`);

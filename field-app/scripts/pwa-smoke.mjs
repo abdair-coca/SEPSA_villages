@@ -59,15 +59,15 @@ try {
   await evaluate(cdp, `[...document.querySelectorAll("button")].find((button) => button.textContent.includes("Cerrar sesión"))?.click()`);
   await login(cdp, "camila.simulated", "SIMULATED-camila-003");
   await waitForExpression(cdp, `document.body.innerText.includes("Jornada de campo")`);
-  await waitForExpression(cdp, `document.querySelector(".current-order-card") !== null`);
+  await waitForExpression(cdp, `document.querySelector(".home-order") !== null`);
   await waitForExpression(cdp, `navigator.serviceWorker.controller !== null`);
   await evaluate(cdp, `[...document.querySelectorAll(".bottom-navigation button")].find((button) => button.textContent.includes("Pendientes"))?.click()`);
   await waitForExpression(cdp, `document.querySelector(".queue-panel") !== null`);
   const baselineOperationIds = await evaluate(cdp, `[...document.querySelectorAll(".queue-list--desktop .queue-item")].map((item) => item.querySelector(".queue-item__meta .technical-id")?.title).filter(Boolean)`);
   await evaluate(cdp, `[...document.querySelectorAll(".bottom-navigation button")].find((button) => button.textContent.includes("Inicio"))?.click()`);
-  await waitForExpression(cdp, `document.querySelector(".current-order-card") !== null`);
+  await waitForExpression(cdp, `document.querySelector(".home-order") !== null`);
 
-  await evaluate(cdp, `document.querySelector(".current-order-card .tertiary-action")?.click()`);
+  await evaluate(cdp, `document.querySelector(".home-order__incident")?.click()`);
   await waitForExpression(cdp, `document.querySelector('.capture-wizard[aria-label="Captura de visita"]') !== null`);
   await waitForExpression(cdp, `document.querySelector(".capture-wizard__footer .primary-action")?.disabled === false`);
   await evaluate(cdp, `document.querySelector('.capture-wizard input[type="checkbox"]')?.click()`);
@@ -95,7 +95,7 @@ try {
   if (!completionFocused) throw new Error("Completion dialog did not focus Listo and isolate the background.");
   await evaluate(cdp, `[...document.querySelectorAll('[role="dialog"] button')].find((button) => button.textContent.trim() === "Listo")?.click()`);
   await cdp.send("Page.navigate", { url: appUrl });
-  await waitForExpression(cdp, `document.querySelector(".current-order-card") !== null`);
+  await waitForExpression(cdp, `document.querySelector(".home-order") !== null`);
   await evaluate(cdp, `[...document.querySelectorAll(".bottom-navigation button")].find((button) => button.textContent.includes("Pendientes"))?.click()`);
   await waitForExpression(cdp, `document.querySelector(".queue-panel .queue-status--pending") !== null`);
   const persistedOffline = await evaluate(cdp, `({

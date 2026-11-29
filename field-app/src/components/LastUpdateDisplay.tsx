@@ -1,16 +1,8 @@
-/** Texto "Última actualización" del encabezado del técnico; se refresca cada 10 s y al pulsarlo pide actualizar. */
+/** Texto "Actualizado hace…" del bloque de sincronización del técnico; se recalcula cada 10 s. Solo informa. */
 import { useEffect, useState } from "react";
 import { formatLastUpdate } from "../utils/format";
 
-export function LastUpdateDisplay({
-  timestamp,
-  isRefreshing,
-  onRefresh,
-}: {
-  timestamp?: string;
-  isRefreshing: boolean;
-  onRefresh: () => void;
-}) {
+export function LastUpdateDisplay({ timestamp, isRefreshing }: { timestamp?: string; isRefreshing: boolean }) {
   const [nowMs, setNowMs] = useState(() => (typeof Date !== "undefined" ? Date.now() : 0));
 
   useEffect(() => {
@@ -20,27 +12,7 @@ export function LastUpdateDisplay({
   }, []);
 
   const { relative, exact } = formatLastUpdate(timestamp, nowMs);
+  const text = isRefreshing ? "Actualizando…" : exact ? `Actualizado ${relative.charAt(0).toLowerCase()}${relative.slice(1)}` : "Aún sin actualizar";
 
-  return (
-    <div
-      className="last-update"
-      onClick={onRefresh}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onRefresh();
-        }
-      }}
-      title={exact ? `Actualizado a las ${exact}. Clic para actualizar jornada.` : "Clic para actualizar jornada."}
-    >
-      <span className="last-update-label">Última actualización</span>
-      <br />
-      <strong>
-        {isRefreshing ? "Actualizando…" : relative}
-        {exact && !isRefreshing ? <span className="last-update-exact"> ({exact})</span> : null}
-      </strong>
-    </div>
-  );
+  return <span className="last-update-text" title={exact ? `Actualizado a las ${exact}` : undefined}>{text}</span>;
 }
