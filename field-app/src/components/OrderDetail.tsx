@@ -24,7 +24,6 @@ export function OrderDetail({
   state,
   store,
   enableReconnection,
-  technicianName,
   initialAction,
   serverRecord,
   onBack,
@@ -33,7 +32,6 @@ export function OrderDetail({
   state: AppState;
   store: AppStore;
   enableReconnection: boolean;
-  technicianName?: string;
   initialAction?: ActionKind | null;
   /** Registro del servidor de esta orden; sin él (modo simulado) la ficha no ofrece la consulta. */
   serverRecord?: ServerRecordSource;
@@ -173,7 +171,6 @@ export function OrderDetail({
           kind={draft}
           order={order}
           store={store}
-          technicianName={technicianName}
           busy={state.busyAction === draft}
           blocked={order.physicalStatus === "PHYSICAL_UNKNOWN" || order.status === "ANULADO"}
           onCancel={() => setDraft(null)}

@@ -20,7 +20,6 @@ import { EvidencePicker } from "../components/CaptureForm";
 import { QueuePanel } from "../components/SyncQueue";
 import { fieldOrderStatusLabel, queueReviewMessage } from "../utils/labels";
 import { orderJourneyOrders } from "../utils/sorting";
-import { queuePageItem } from "../utils/pagination";
 import { restoreEvidenceFile } from "../utils/capture-wizard";
 import { openOrderMap } from "../state/field-commands";
 
@@ -277,7 +276,7 @@ describe("FieldApp SSR shell", () => {
     expect(markup).toContain("1 intento(s)");
   });
 
-  it("pages through every queue state one operation at a time without mutating queue", async () => {
+  it("lists every queue state on mobile without paginating or mutating the queue", async () => {
     const store = await readyStore("ui-queue-pages");
     const items: SyncItem[] = [
       { operationId: "pending-operation-full-identifier-001", orderId: "ORD-24017", action: "VISIT", status: "pending", attempts: 0, updatedAt: "2026-09-12T10:03:00.000Z" },
@@ -286,23 +285,16 @@ describe("FieldApp SSR shell", () => {
       { operationId: "synced-004", orderId: "ORD-24017", action: "VISIT", status: "synced", attempts: 1, updatedAt: "2026-09-12T10:03:00.000Z" },
     ];
     const original = items.map((item) => ({ ...item }));
-    const visited = Array.from({ length: items.length }, (_, index) => queuePageItem(items, index + 1).item?.operationId);
-
-    expect(visited).toEqual(items.map((item) => item.operationId));
-    expect(queuePageItem(items, 0).page).toBe(1);
-    expect(queuePageItem(items, 99).page).toBe(4);
-    expect(queuePageItem([], 1)).toMatchObject({ page: 1, pageCount: 1, item: undefined });
-    expect(items).toEqual(original);
 
     const markup = renderToStaticMarkup(<QueuePanel state={{ ...store.getSnapshot(), syncItems: items }} store={store} />).toLocaleLowerCase();
-    const mobile = markup.split('class="queue-list queue-list--mobile"')[1]?.split('class="queue-pagination"')[0] ?? "";
-    expect(mobile.match(/class="queue-item"/g)).toHaveLength(1);
+    const mobile = markup.split('class="queue-list queue-list--mobile"')[1] ?? "";
+    expect(mobile.match(/class="queue-item"/g)).toHaveLength(4);
     expect(mobile).toContain('title="pending-operation-full-identifier-001"');
     expect(mobile).toContain("operación pending-o…-001");
     expect(mobile).toContain('title="maría flores · ord-24017"');
-    expect(mobile).not.toContain("syncing-002");
-    expect(markup).toContain('aria-label="paginación de cola"');
-    expect(markup).toContain("página 1 de 4");
+    expect(mobile).toContain("syncing-002");
+    expect(markup).not.toContain("paginación de cola");
+    expect(items).toEqual(original);
     expect(markup).toContain("0 intento(s)");
     expect(mobile).toMatch(/12\/9\/\d{2,4}/);
     expect(markup).toContain("pendiente");
@@ -350,9 +342,10 @@ describe("FieldApp SSR shell", () => {
 
     expect(cardsFor("safe-001")).toHaveLength(2);
     expect(cardsFor("safe-001").every((card) => card.includes(">reintentar</button>"))).toBe(true);
+    // Cada operación aparece en la lista de escritorio y en la móvil; ninguna de las dos ofrece reintento.
     for (const id of ["review-002", "uncertain-003", "done-004"]) {
-      expect(cardsFor(id)).toHaveLength(1);
-      expect(cardsFor(id)[0]).not.toContain(">reintentar</button>");
+      expect(cardsFor(id)).toHaveLength(2);
+      expect(cardsFor(id).every((card) => !card.includes(">reintentar</button>"))).toBe(true);
     }
     expect(cardsFor("review-002")[0]).toContain("revisión humana · no reenviar");
     expect(cardsFor("review-002")[0]).toContain("remote_conflict");

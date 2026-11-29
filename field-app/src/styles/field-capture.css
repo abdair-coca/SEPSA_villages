@@ -1,0 +1,415 @@
+/* Técnico · captura por pasos (CaptureForm). Fuente única de sus estilos; el diálogo de resultado sigue en tech-capture.css. */
+.field-app .capture-wizard {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-16);
+  background: var(--paper);
+  animation: capture-enter var(--motion-enter) var(--ease-field) both;
+}
+
+@keyframes capture-enter {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.field-app .capture-wizard__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin: calc(var(--space-8) * -1) calc(var(--space-8) * -1) 0;
+}
+
+.field-app .capture-wizard__back {
+  display: inline-flex;
+  min-height: var(--control-height);
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-8);
+  color: var(--ink);
+  background: transparent;
+  font-size: var(--text-control);
+  line-height: var(--text-control-line);
+  font-weight: 600;
+}
+
+.field-app .capture-wizard__back span {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.field-app .capture-wizard__back:hover {
+  background: var(--sepsa-neutral-soft);
+}
+
+.field-app .capture-wizard__step {
+  padding-right: var(--space-8);
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+}
+
+.field-app .capture-wizard__progress {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-4);
+}
+
+.field-app .capture-wizard__progress-segment {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--line);
+  transition: background-color var(--motion-enter) var(--ease-field);
+}
+
+.field-app .capture-wizard__progress-segment--done {
+  background: var(--accent);
+}
+
+.field-app .capture-wizard__identity {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.field-app .capture-wizard__identity strong {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.field-app .capture-wizard__identity span {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  overflow-wrap: anywhere;
+}
+
+.field-app .capture-wizard__body {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: var(--space-16);
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--space-8);
+}
+
+.field-app .capture-wizard__body h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+}
+
+.field-app .capture-wizard__body > p {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+/* Campos: la etiqueta en semibold; el valor escrito nunca hereda su peso. */
+.field-app .capture-wizard .text-field,
+.field-app .capture-wizard .file-field {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 600;
+}
+
+.field-app .capture-wizard .text-field input,
+.field-app .capture-wizard .text-field select,
+.field-app .capture-wizard .text-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-8);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+.field-app .capture-wizard .text-field textarea {
+  min-height: 96px;
+  resize: none;
+}
+
+.field-app .capture-wizard .text-field small {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 500;
+}
+
+.field-app .capture-wizard .text-field :is(input, select, textarea):focus-visible {
+  border-color: var(--accent);
+}
+
+.field-app .capture-wizard .checkbox-field {
+  min-height: var(--control-height);
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .capture-wizard .checkbox-field input {
+  width: 20px;
+  height: 20px;
+}
+
+.field-app .capture-wizard .file-field input.file-field__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.field-app .capture-wizard .file-field__choose.secondary-action {
+  min-height: 64px;
+  justify-content: center;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: var(--radius-12);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.field-app .capture-wizard .file-field small {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 500;
+}
+
+.field-app .capture-wizard__body > .secondary-action {
+  justify-content: center;
+  width: 100%;
+  border-radius: var(--radius-8);
+}
+
+.field-app .capture-wizard__summary {
+  display: grid;
+  margin: 0;
+  padding: 0 var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+}
+
+.field-app .capture-wizard__summary > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-16);
+  padding: var(--space-12) 0;
+}
+
+.field-app .capture-wizard__summary > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.field-app .capture-wizard__summary dt {
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .capture-wizard__summary dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.field-app .capture-wizard__review {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.field-app .capture-wizard__note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .capture-wizard__authorization-note {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border: 1px solid color-mix(in srgb, var(--sepsa-blue) 30%, transparent);
+  border-radius: var(--radius-12);
+  color: var(--ink);
+  background: var(--sepsa-blue-soft);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .capture-wizard__error {
+  flex: 0 0 auto;
+  max-height: 25dvh;
+  margin: 0;
+  padding: var(--space-12);
+  overflow-y: auto;
+  border: 1px solid color-mix(in srgb, var(--sepsa-red) 30%, transparent);
+  border-radius: var(--radius-8);
+  color: var(--sepsa-red);
+  background: var(--sepsa-red-soft);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.field-app .capture-wizard__footer {
+  flex: 0 0 auto;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.field-app .capture-wizard__footer .primary-action {
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--radius-8);
+}
+
+.field-app .capture-wizard button:focus-visible,
+.field-app .capture-wizard input:focus-visible,
+.field-app .capture-wizard select:focus-visible,
+.field-app .capture-wizard textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Móvil: la captura ocupa la pantalla visible (también con el teclado abierto). */
+@media (max-width: 760px) {
+  body:has(.capture-wizard) {
+    overflow: hidden;
+  }
+
+  .field-app:has(.capture-wizard) {
+    display: flex;
+    height: var(--capture-viewport-height, 100dvh);
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .field-app:has(.capture-wizard) .app-header,
+  .field-app:has(.capture-wizard) .bottom-navigation,
+  .field-app:has(.capture-wizard) .order-detail-legacy {
+    display: none;
+  }
+
+  .field-app:has(.capture-wizard) .workbench {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    padding: env(safe-area-inset-top) 0 0;
+  }
+
+  .field-app:has(.capture-wizard) .detail-panel--fullscreen {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .field-app:has(.capture-wizard) .capture-wizard {
+    width: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .field-app:has(.capture-wizard) > .message {
+    position: absolute;
+    z-index: 2;
+    top: env(safe-area-inset-top);
+    right: var(--space-8);
+    left: var(--space-8);
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+
+  .field-app .capture-wizard--keyboard {
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-16);
+  }
+
+  .field-app .capture-wizard--keyboard .capture-wizard__identity,
+  .field-app .capture-wizard--keyboard .capture-wizard__progress {
+    display: none;
+  }
+
+  .field-app .capture-wizard--keyboard .capture-wizard__body {
+    gap: var(--space-8);
+  }
+
+  .field-app .capture-wizard--keyboard .capture-wizard__body h3 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+}
+
+@media (max-width: 380px) and (max-height: 420px) {
+  .field-app .capture-wizard {
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-12);
+  }
+
+  .field-app .capture-wizard__identity {
+    display: none;
+  }
+
+  .field-app .capture-wizard__body {
+    gap: var(--space-8);
+  }
+
+  .field-app .capture-wizard__body h3 {
+    font-size: 20px;
+    line-height: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field-app .capture-wizard {
+    animation: none;
+  }
+
+  .field-app .capture-wizard__progress-segment {
+    transition: none;
+  }
+}

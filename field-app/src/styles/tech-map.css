@@ -76,7 +76,7 @@
   display: inline-flex;
   flex: 1;
   justify-content: center;
-  min-height: 40px;
+  min-height: var(--control-height);
   padding: 0 var(--space-8);
   border: 1px solid var(--sepsa-border-strong);
   border-radius: var(--radius-6);
@@ -203,7 +203,7 @@
 .btn-center-map{
   flex: 1;
   justify-content: center;
-  min-height: 40px;
+  min-height: var(--control-height);
   padding: 0 var(--space-8);
   border: 1px solid #d6deec;
   border-radius: var(--radius-6);
@@ -228,7 +228,7 @@
 .btn-tracking{
   flex: 1;
   justify-content: center;
-  min-height: 40px;
+  min-height: var(--control-height);
   padding: 0 var(--space-8);
   border: 1px solid #d6deec;
   border-radius: var(--radius-6);
@@ -260,7 +260,7 @@
 .btn-fit-orders{
   flex: 1;
   justify-content: center;
-  min-height: 40px;
+  min-height: var(--control-height);
   padding: 0 var(--space-8);
   border: 1px solid #d6deec;
   border-radius: var(--radius-6);

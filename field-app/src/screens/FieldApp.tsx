@@ -212,7 +212,6 @@ export function FieldApp({
           state={state}
           store={store}
           enableReconnection={enableReconnection}
-          technicianName={technicianName}
           onRefreshAssigned={onRefreshAssigned ? () => void handleRefreshAssigned() : undefined}
           serverRecord={serverRecord}
         />
@@ -225,14 +224,12 @@ function Workbench({
   state,
   store,
   enableReconnection,
-  technicianName,
   onRefreshAssigned,
   serverRecord,
 }: {
   state: AppState;
   store: AppStore;
   enableReconnection: boolean;
-  technicianName?: string;
   onRefreshAssigned?: () => void;
   serverRecord?: ServerRecordSource;
 }) {
@@ -262,7 +259,6 @@ function Workbench({
         state={state}
         store={store}
         enableReconnection={enableReconnection}
-        technicianName={technicianName}
         initialAction={pendingAction?.orderId === selectedOrder.orderId ? pendingAction.kind : null}
         serverRecord={serverRecord}
         onBack={() => { setPendingAction(null); store.selectOrder(null); if (returnToJourney) store.setTab("home"); setReturnToJourney(false); }}

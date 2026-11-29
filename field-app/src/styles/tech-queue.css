@@ -1,8 +1,5 @@
-/* Técnico · cola de sincronización (una operación a la vez). Bloque de styles/app.css a partir de la línea 4955; el orden de cascada es el original. */
-
-/* One operation at a time on field phones; desktop keeps the full queue. */
-.field-app .queue-list--mobile,
-.field-app .queue-pagination{
+/* Técnico · cola de pendientes. En móvil, lista compacta con scroll (D039); escritorio muestra la lista completa. */
+.field-app .queue-list--mobile {
   display: none;
 }
 
@@ -33,7 +30,7 @@
   }.field-app .queue-panel{
     display: flex;
     flex-direction: column;
-    padding: var(--space-8);
+    padding: var(--space-16);
   }.field-app .queue-panel .panel-heading{
     display: flex;
     flex: 0 0 auto;
@@ -44,10 +41,6 @@
   }.field-app .queue-panel .panel-heading > div:first-child{
     flex: 1 1 160px;
     min-width: 0;
-  }.field-app .queue-panel .panel-heading .queue-panel__actions{
-    display: flex;
-    flex: 1 1 100%;
-    justify-content: flex-end;
   }.field-app .compact-network-status{
     display: inline-flex;
     flex: 0 0 auto;
@@ -72,26 +65,26 @@
     color: #8d5319;
     background: #fff8e8;
   }.field-app .queue-panel .panel-heading h2{
-    margin-top: var(--space-2);
-    font-size: 18px;
-    line-height: 24px;
-  }.field-app .queue-panel__actions{
-    flex: 0 0 auto;
-  }.field-app .queue-panel__actions .toolbar-action{
-    display: none;
+    margin: 0;
+    font-size: 24px;
+    line-height: 32px;
   }.field-app .queue-intro{
     flex: 0 0 auto;
-    margin: 0 0 var(--space-4);
-    padding-bottom: var(--space-4);
-    font-size: 11px;
-    line-height: 14px;
+    margin: 0 0 var(--space-12);
+    padding-bottom: var(--space-12);
+    color: var(--muted);
+    font-size: var(--text-body);
+    line-height: var(--text-body-line);
   }.field-app .queue-list--desktop{
     display: none;
   }.field-app .queue-list--mobile{
-    display: block;
+    display: grid;
     flex: 1 1 auto;
+    align-content: start;
+    gap: var(--space-8);
     min-height: 0;
-    overflow: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }.field-app .queue-full-details{
     display: grid;
     flex: 1 1 auto;
@@ -161,26 +154,7 @@
     line-height: 14px;
   }.field-app .queue-item__actions{
     margin-top: var(--space-8);
-  }.field-app .queue-pagination{
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding-top: var(--space-4);
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
-  }.field-app .queue-pagination button{
-    min-height: 40px;
-    padding: 0 var(--space-8);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-4);
-    color: var(--accent);
-    background: var(--paper);
-  }.field-app .queue-pagination button:disabled{
-    color: var(--muted);
-  }.field-app .queue-pagination button:focus-visible,
-  .field-app .queue-item__actions button:focus-visible{
+  }.field-app .queue-item__actions button:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }.field-app .map-page{
@@ -232,8 +206,8 @@
   }.field-app .map-page__surface .field-map-container:not(.field-map-container--fullscreen) .field-map-buttons{
     gap: var(--space-4);
   }.field-app .map-page__surface .field-map-container:not(.field-map-container--fullscreen) .field-map-buttons > button{
-    min-height: 36px;
-    font-size: 11px;
+    min-height: var(--control-height);
+    font-size: var(--text-caption);
   }.field-app .map-page__tools{
     flex: 0 0 auto;
     min-height: 0;
@@ -243,5 +217,5 @@
   }.field-app .map-page__download{
     gap: var(--space-4);
   }.field-app .map-page__tools .map-download-link{
-    min-height: 40px;
+    min-height: var(--control-height);
   }}

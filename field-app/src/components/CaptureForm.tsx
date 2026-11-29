@@ -28,11 +28,16 @@ export function EvidencePicker({ file, onSelect, onInvalid }: { file?: File; onS
   );
 }
 
+const CUT_TYPE_LABELS: Record<CutType, string> = { RED: "Red", MEDIDOR: "Medidor", BARRAS: "Barras", PROTECCION: "Protección", ACOMETIDA: "Acometida", FUSIBLES: "Fusibles" };
+const CUT_TYPES = Object.keys(CUT_TYPE_LABELS) as CutType[];
+function cutTypeLabel(type: CutType): string {
+  return CUT_TYPE_LABELS[type] ?? type;
+}
+
 export function CaptureForm({
   kind,
   order,
   store,
-  technicianName,
   busy,
   blocked,
   onCancel,
@@ -41,7 +46,6 @@ export function CaptureForm({
   kind: ActionKind;
   order: WorkOrder;
   store: AppStore;
-  technicianName?: string;
   busy: boolean;
   blocked: boolean;
   onCancel: () => void;
@@ -206,19 +210,23 @@ export function CaptureForm({
   const title: Record<CaptureWizardStep, string> = { reading: "Lectura", cutSettings: "Datos del corte", gps: "Ubicación GPS", gpsException: "Excepción GPS", evidence: "Evidencia", evidenceException: "Excepción de foto", review: "Revisar y confirmar" };
   return (
     <section className={`capture-wizard${keyboardOpen ? " capture-wizard--keyboard" : ""}`} aria-label={`Captura de ${actionLabel(kind).toLocaleLowerCase()}`}>
-      <header className="capture-wizard__header"><button type="button" className="capture-wizard__back" onClick={() => stepIndex ? setStep(steps[stepIndex - 1]) : onCancel()} aria-label="Volver">← Volver</button><span>{stepIndex + 1} de {steps.length}</span></header>
-      <div className="capture-wizard__identity"><strong>{order.context?.customerName || "Cliente no disponible"}</strong><span>Medidor {order.context?.meterId || "no disponible"} · {technicianName ?? order.assignedTechnicianId}</span></div>
+      <header className="capture-wizard__header">
+        <button type="button" className="capture-wizard__back" onClick={() => stepIndex ? setStep(steps[stepIndex - 1]) : onCancel()} aria-label="Volver"><span aria-hidden="true">‹</span> Volver</button>
+        <span className="capture-wizard__step">Paso {stepIndex + 1} de {steps.length}</span>
+      </header>
+      <div className="capture-wizard__progress" aria-hidden="true">{steps.map((candidate, index) => <span key={candidate} className={index <= stepIndex ? "capture-wizard__progress-segment capture-wizard__progress-segment--done" : "capture-wizard__progress-segment"} />)}</div>
+      <div className="capture-wizard__identity"><strong>{order.context?.customerName || "Cliente no disponible"}</strong><span>{actionLabel(kind)} · Medidor {order.context?.meterId || "no disponible"}</span></div>
       <div className="capture-wizard__body">
         <h3>{title[activeStep]}</h3>
         {draftLoadStatus === "loading" ? <p role="status">Abriendo borrador local…</p> : null}
         {draftLoadStatus === "error" ? <div className="capture-wizard__load-error" role="alert"><p>No pudimos abrir el borrador local. Reintente antes de continuar.</p><button type="button" className="secondary-action" onClick={() => void loadDraftRef.current()}>Reintentar carga del borrador</button></div> : null}
         {!loading && activeStep === "reading" ? <label className="text-field"><span>Lectura final del medidor (kWh)</span><input type="number" inputMode="decimal" min="0" step="0.01" value={content.reading?.value ?? ""} onChange={(event) => change({ reading: event.target.value === "" ? {} : { value: Number(event.target.value) } })} /></label> : null}
-        {!loading && activeStep === "cutSettings" ? <><label className="text-field"><span>Tipo de corte</span><select value={content.cutType ?? "RED"} onChange={(event) => change({ cutType: event.target.value as CutType })}><option value="RED">Red</option><option value="MEDIDOR">Medidor</option><option value="BARRAS">Barras</option><option value="PROTECCION">Protección</option><option value="ACOMETIDA">Acometida</option><option value="FUSIBLES">Fusibles</option></select></label><label className="checkbox-field"><input type="checkbox" checked={content.nearbyMeters ?? false} onChange={(event) => change({ nearbyMeters: event.target.checked })} /><span>Verifiqué medidores cercanos</span></label></> : null}
+        {!loading && activeStep === "cutSettings" ? <><label className="text-field"><span>Tipo de corte</span><select value={content.cutType ?? "RED"} onChange={(event) => change({ cutType: event.target.value as CutType })}>{CUT_TYPES.map((type) => <option key={type} value={type}>{cutTypeLabel(type)}</option>)}</select></label><label className="checkbox-field"><input type="checkbox" checked={content.nearbyMeters ?? false} onChange={(event) => change({ nearbyMeters: event.target.checked })} /><span>Verifiqué medidores cercanos</span></label></> : null}
         {!loading && activeStep === "gps" ? <><p>{content.location?.status === "CAPTURED" ? `${content.location.latitude?.toFixed(6)}, ${content.location.longitude?.toFixed(6)} · precisión ${Math.round(content.location.accuracyMeters ?? 0)} m` : "Coordenadas no capturadas"}</p><button type="button" className="secondary-action" disabled={locating || gpsException} onClick={captureLocation}>{locating ? "Capturando…" : "Capturar GPS"}</button><label className="checkbox-field"><input type="checkbox" checked={gpsException} onChange={(event) => change(event.target.checked ? { location: undefined, gpsExceptionReason: "" } : { gpsExceptionReason: undefined })} /><span>No puedo capturar coordenadas</span></label></> : null}
         {!loading && activeStep === "gpsException" ? <label className="text-field"><span>Justificación de coordenadas</span><textarea rows={2} value={content.gpsExceptionReason ?? ""} onChange={(event) => change({ gpsExceptionReason: event.target.value })} /></label> : null}
         {!loading && activeStep === "evidence" ? <><EvidencePicker file={file} onSelect={(selected) => change({ evidence: [selected], exceptionReason: undefined })} onInvalid={() => setFormError("La evidencia debe ser JPEG o PNG.")} /><label className="checkbox-field"><input type="checkbox" checked={photoException} onChange={(event) => change(event.target.checked ? { evidence: [], exceptionReason: "" } : { exceptionReason: undefined })} /><span>No puedo adjuntar evidencia</span></label></> : null}
         {!loading && activeStep === "evidenceException" ? <label className="text-field"><span>Justificación obligatoria</span><textarea rows={2} value={content.exceptionReason ?? ""} onChange={(event) => change({ exceptionReason: event.target.value })} /></label> : null}
-        {!loading && activeStep === "review" ? <div className="capture-wizard__review">{kind === "CUT" ? <><p>Lectura: {content.reading?.value ?? "No disponible"} kWh · {content.cutType ?? "RED"}</p><p>GPS: {gpsException ? "Excepción justificada" : content.location?.status === "CAPTURED" ? "Capturado" : "No disponible"}</p></> : null}<p>Evidencia: {photoException ? "Excepción justificada" : file?.name ?? "No disponible"}</p>{kind === "RECONNECTION" ? <label className="text-field"><span>Observación de demora</span><textarea rows={3} maxLength={1000} value={content.demora ?? "Sin demora"} onChange={(event) => change({ demora: event.target.value })} /><small>Si no hubo demora, deje «Sin demora».</small></label> : null}{kind === "CUT" ? <p className="capture-wizard__authorization-note">El corte requiere autorización online concluyente y vigente. Sin ella, queda bloqueado.</p> : <p>El resultado se guarda primero en este dispositivo.</p>}</div> : null}
+        {!loading && activeStep === "review" ? <div className="capture-wizard__review"><dl className="capture-wizard__summary">{kind === "CUT" ? <><div><dt>Lectura</dt><dd>{content.reading?.value ?? "No disponible"} kWh</dd></div><div><dt>Tipo de corte</dt><dd>{cutTypeLabel(content.cutType ?? "RED")}</dd></div><div><dt>GPS</dt><dd>{gpsException ? "Excepción justificada" : content.location?.status === "CAPTURED" ? "Capturado" : "No disponible"}</dd></div></> : null}<div><dt>Evidencia</dt><dd>{photoException ? "Excepción justificada" : file?.name ?? "No disponible"}</dd></div></dl>{kind === "RECONNECTION" ? <label className="text-field"><span>Observación de demora</span><textarea rows={3} maxLength={1000} value={content.demora ?? "Sin demora"} onChange={(event) => change({ demora: event.target.value })} /><small>Si no hubo demora, deje «Sin demora».</small></label> : null}{kind === "CUT" ? <p className="capture-wizard__authorization-note">El corte requiere autorización online concluyente y vigente. Sin ella, queda bloqueado.</p> : <p className="capture-wizard__note">El resultado se guarda primero en este dispositivo.</p>}</div> : null}
       </div>
       {formError ? <p className="form-error capture-wizard__error" role="alert">{formError}</p> : null}
       <footer className="capture-wizard__footer"><button type="button" className="primary-action" disabled={loading || submitting || busy || blocked || verificationUncertain} onClick={() => void (activeStep === "review" ? submit() : advance())}>{submitting || busy ? "Guardando…" : activeStep === "review" ? kind === "CUT" ? "Confirmar corte" : kind === "VISIT" ? "Guardar visita" : "Confirmar reconexión" : "Continuar"}</button></footer>
