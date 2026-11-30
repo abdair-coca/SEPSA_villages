@@ -41,7 +41,7 @@
   height: 9px;
 }
 
-.toolbar-action, .map-download-link {
+.map-download-link {
   min-height: 40px;
   padding: 0 var(--space-12);
   border: 1px solid var(--line);
@@ -53,7 +53,7 @@
   font-weight: 700;
 }
 
-.toolbar-action:hover, .map-download-link:hover:not(:disabled) {
+.map-download-link:hover:not(:disabled) {
   border-color: #d07d2c;
   color: #7e421c;
   background: #fff8e8;
@@ -222,8 +222,6 @@
   .workbench,
   .message{
     width: calc(100% - 24px);
-  }.toolbar-action {
-    justify-content: center;
   }.detail-navigation-bar {
     align-items: flex-start;
     flex-direction: column;
