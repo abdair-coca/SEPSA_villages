@@ -1,11 +1,10 @@
 /**
- * Ficha integral de una orden para el administrador: estado, referencia (CUC) copiable, datos del suministro,
- * técnico asignado y tabla de deuda. Si la orden no tiene técnico, ofrece la acción de asignar.
+ * Ficha de una orden para el administrador: estado, cliente, deuda, técnico, deuda por periodo y referencia (CUC)
+ * copiable. Si la orden no tiene técnico, ofrece la acción de asignar fija al pie.
  */
 import { useState } from "react";
 import type { DebtorRecord, WorkOrder } from "../domain/types";
-import { IconAlertTriangle, IconCheck, IconDocument } from "./common/Icons";
-import { AdminDataField, AdminDataIcon } from "./AdminData";
+import { AdminDebt, AdminFact, AdminFacts } from "./AdminData";
 import { adminOrderDomainStatusLabel, adminOrderStatusLabel, adminOrderStatusTone } from "../utils/labels";
 import { formatAdminDate, formatAdminMoney, formatAdminOrderHeaderDate, joinAdminValues } from "../utils/format";
 
@@ -14,33 +13,58 @@ export function AdminOrderDetail({ order, onAssign }: { order?: WorkOrder; onAss
   if (!order) return null;
   const context = order.context;
   const reference = order.cuc ?? order.orderId;
-  const assignedTechnician = order.assignedTechnicianName ?? (order.assignedTechnicianId ? "Técnico asignado" : "Sin asignar");
-  const headerStatus = adminOrderDomainStatusLabel(order.status);
+  const physicalUnknown = order.physicalStatus === "PHYSICAL_UNKNOWN";
   const copyReference = async () => { try { await navigator.clipboard?.writeText(reference); setCopiedReference(true); window.setTimeout(() => setCopiedReference(false), 1400); } catch { setCopiedReference(false); } };
-  return <section className="panel admin-order-detail" aria-labelledby="order-detail-title">
-    <header className="order-sheet-header">
-      <div className="order-sheet-title"><span className="order-sheet-title__icon"><IconDocument /></span><div><h2 id="order-detail-title">Ficha integral de corte</h2><p>Detalle completo de la orden seleccionada.</p></div></div>
-      <div className="order-sheet-status"><span className={`order-sheet-status__badge order-status-label order-sheet-status__badge--${adminOrderStatusTone(order)}`}>{order.status === "ANULADO" ? <IconAlertTriangle /> : <IconCheck />}{headerStatus}</span><span>Generada el {formatAdminOrderHeaderDate(order.createdAt)}</span></div>
-    </header>
-    <div className="order-sheet-reference">
-      <span className="order-sheet-reference__icon"><IconDocument /></span>
-      <div className="order-sheet-reference__content"><div className="order-sheet-reference__value"><strong title={reference}>{reference}</strong><button type="button" onClick={() => void copyReference()} aria-label="Copiar CUC">{copiedReference ? "Copiado" : "⧉"}</button></div><span>Cuenta {context?.accountId ?? order.accountId ?? "Dato no disponible"} · Versión {order.version ?? "Dato no disponible"}</span></div>
-      {!order.assignedTechnicianId && onAssign ? <button className="order-sheet-assign" type="button" onClick={onAssign}><AdminDataIcon kind="client" />Asignar técnico</button> : null}
-    </div>
-    {context ? <>
-      <section className="order-sheet-summary" aria-label="Resumen de la orden">
-        <AdminDataField label="Cliente" value={context.customerName} icon="client" />
-        <AdminDataField label="Dirección" value={context.address} icon="address" />
-        <AdminDataField label="Medidor" value={joinAdminValues(context.meterId, context.meterBrand)} icon="meter" />
-        <AdminDataField label="Circuito" value={context.circuit} icon="circuit" />
-        <AdminDataField label="Técnico asignado" value={assignedTechnician} icon="client" />
-        <AdminDataField label="Deuda total" value={`Bs ${formatAdminMoney(context.debtCents)}`} icon="debt" emphasis />
-        {order.physicalStatus === "PHYSICAL_UNKNOWN" ? <div className="data-point data-point--with-icon order-sheet-status-field"><AdminDataIcon kind="tariff" /><div className="data-point__content"><span>Estado físico</span><strong className={`order-sheet-status-value order-sheet-status-value--${adminOrderStatusTone(order)}`}>{adminOrderStatusLabel(order)}</strong></div></div> : null}
-        <AdminDataField label="Área / Localidad" value={joinAdminValues(context.areaName ?? context.area, context.locality)} icon="area" />
+  return (
+    <article className="ops-sheet" aria-labelledby="order-detail-title">
+      <header className="ops-sheet__head">
+        <span className={`ops-status ops-status--${adminOrderStatusTone({ ...order, physicalStatus: "NONE" })}`}>{adminOrderDomainStatusLabel(order.status)}</span>
+        <h2 id="order-detail-title" className="ops-sheet__title">{context?.customerName ?? `Cuenta ${order.accountId ?? "sin dato"}`}</h2>
+        {context?.address ? <p className="ops-sheet__subtitle">{context.address}</p> : null}
+      </header>
+      {context ? <>
+        <AdminDebt cents={context.debtCents} />
+        <AdminFacts label="Datos de la orden">
+          <AdminFact label="Técnico" value={order.assignedTechnicianName ?? (order.assignedTechnicianId ? "Técnico asignado" : "Sin asignar")} />
+          <AdminFact label="Creada" value={formatAdminOrderHeaderDate(order.createdAt)} />
+          {physicalUnknown ? <AdminFact label="Estado físico" value={<span className={`ops-status ops-status--${adminOrderStatusTone(order)}`}>{adminOrderStatusLabel(order)}</span>} /> : null}
+          <AdminFact label="Medidor" value={joinAdminValues(context.meterId, context.meterBrand)} />
+          <AdminFact label="Circuito" value={context.circuit} />
+          <AdminFact label="Área y localidad" value={joinAdminValues(context.areaName ?? context.area, context.locality)} />
+        </AdminFacts>
+        <DebtList entries={context.kardex} />
+      </> : <p className="ops-sheet__missing" role="status">Esta orden no trae los datos del suministro.</p>}
+      <section className="ops-sheet__section" aria-labelledby="order-reference-title">
+        <h3 id="order-reference-title">Referencia</h3>
+        <AdminFacts>
+          <AdminFact label="CUC" technical value={<span className="ops-copy"><span className="ops-copy__value" title={reference}>{reference}</span><button className="ops-copy__button" type="button" onClick={() => void copyReference()} aria-label="Copiar CUC">{copiedReference ? "Copiado" : "Copiar"}</button></span>} />
+          <AdminFact label="Cuenta" value={context?.accountId ?? order.accountId} />
+          <AdminFact label="Versión" value={order.version} />
+        </AdminFacts>
       </section>
-      <DebtTable entries={context.kardex} total={context.debtCents} />
-    </> : <div className="context-missing" role="status">Contexto operativo no disponible en esta orden.</div>}
-    </section>;
+      {!order.assignedTechnicianId && onAssign ? (
+        <footer className="ops-sheet__actions">
+          <button className="primary-action" type="button" onClick={onAssign}>Asignar técnico</button>
+        </footer>
+      ) : null}
+    </article>
+  );
 }
 
-function DebtTable({ entries, total }: { entries: DebtorRecord["kardex"]; total: number }) { return <section className="debt-section"><div className="detail-section-heading"><div className="debt-section-title"><AdminDataIcon kind="tariff" /><strong>Deuda asociada</strong></div><strong className="debt-section-total"><span>Total</span> Bs {formatAdminMoney(total)}</strong></div><div className="debt-table"><div className="debt-row debt-row--header"><span>Periodo</span><span>Fecha facturación</span><span>Origen</span><span>Monto</span><span>Días mora</span></div>{entries.map((entry) => <div className="debt-row" key={entry.entryId}><span>{entry.period || "Dato no disponible"}</span><span>{entry.billingDate ? formatAdminDate(entry.billingDate) : "Dato no disponible"}</span><span className="technical-cell">{entry.invoiceOrigin ?? "Dato no disponible"}</span><span>Bs {formatAdminMoney(entry.amountCents)}</span><span>{entry.daysLate ?? "Dato no disponible"}</span></div>)}</div></section>; }
+/** Deuda por periodo: una fila por factura, legible también en el ancho del panel y en móvil. */
+function DebtList({ entries }: { entries: DebtorRecord["kardex"] }) {
+  if (!entries.length) return null;
+  return (
+    <section className="ops-sheet__section" aria-labelledby="order-debt-title">
+      <h3 id="order-debt-title">Deuda por periodo</h3>
+      <ul className="ops-debt-list">
+        {entries.map((entry) => (
+          <li key={entry.entryId} className="ops-debt">
+            <span className="ops-debt__period"><strong>{entry.period || "Sin periodo"}</strong><small>{entry.billingDate ? `Facturada ${formatAdminDate(entry.billingDate)}` : "Sin fecha de facturación"}{entry.invoiceOrigin ? ` · ${entry.invoiceOrigin}` : ""}</small></span>
+            <span className="ops-debt__amount"><strong>Bs {formatAdminMoney(entry.amountCents)}</strong>{entry.daysLate !== undefined ? <small>{entry.daysLate} días de mora</small> : null}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

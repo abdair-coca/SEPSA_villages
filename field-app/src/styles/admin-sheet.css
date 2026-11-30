@@ -1,0 +1,299 @@
+/* Administrador · fichas del panel (suministro y orden): identidad, deuda, datos, secciones y acción fija (D040). */
+.operations-app .ops-sheet {
+  display: grid;
+  align-content: start;
+  gap: var(--space-16);
+  min-width: 0;
+  padding: var(--space-24) var(--space-24) 0;
+}
+
+.operations-app .ops-sheet__head {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+
+.operations-app .ops-sheet__title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+.operations-app .ops-sheet__subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.operations-app .ops-sheet__debt {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-12);
+  background: #fff8ec;
+}
+
+.operations-app .ops-sheet__debt span,
+.operations-app .ops-sheet__debt small {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+}
+
+.operations-app .ops-sheet__debt strong {
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+}
+
+.operations-app .ops-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-12) var(--space-16);
+  margin: 0;
+}
+
+.operations-app .ops-fact {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.operations-app .ops-fact dt {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+}
+
+.operations-app .ops-fact dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.operations-app .ops-fact dd.ops-fact__empty {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.operations-app .ops-fact--technical {
+  grid-column: 1 / -1;
+}
+
+.operations-app .ops-fact--technical dd {
+  font-weight: 500;
+}
+
+.operations-app .ops-sheet__section {
+  display: grid;
+  gap: var(--space-8);
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--line);
+}
+
+.operations-app .ops-sheet__section h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 700;
+}
+
+.operations-app .ops-sheet__missing {
+  margin: 0;
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-8);
+  color: var(--muted);
+  background: var(--sepsa-neutral-soft);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+/* Estado de la orden. */
+.operations-app .ops-status {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-pill);
+  color: #7a5200;
+  background: var(--sepsa-yellow-soft);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.operations-app .ops-status--done {
+  color: #17663f;
+  background: var(--sepsa-green-soft);
+}
+
+.operations-app .ops-status--active {
+  color: #1d4ed8;
+  background: var(--sepsa-blue-soft);
+}
+
+.operations-app .ops-status--muted {
+  color: var(--muted);
+  background: var(--sepsa-neutral-soft);
+}
+
+.operations-app .ops-status--review {
+  color: #a3271c;
+  background: var(--sepsa-red-soft);
+}
+
+/* Deuda por periodo. */
+.operations-app .ops-debt-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.operations-app .ops-debt {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.operations-app .ops-debt:last-child {
+  border-bottom: 0;
+}
+
+.operations-app .ops-debt__period,
+.operations-app .ops-debt__amount {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.operations-app .ops-debt__amount {
+  justify-items: end;
+  white-space: nowrap;
+}
+
+.operations-app .ops-debt strong {
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 600;
+}
+
+.operations-app .ops-debt small {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+}
+
+/* CUC copiable. */
+.operations-app .ops-copy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.operations-app .ops-copy__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.operations-app .ops-copy__button {
+  min-height: var(--control-height);
+  flex: 0 0 auto;
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-8);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 700;
+}
+
+.operations-app .ops-copy__button:hover {
+  border-color: var(--accent);
+}
+
+/* Acción fija al pie del panel. */
+.operations-app .ops-sheet__actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: var(--space-8);
+  margin: 0 calc(-1 * var(--space-24));
+  padding: var(--space-16) var(--space-24) calc(var(--space-16) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.operations-app .ops-sheet > :last-child:not(.ops-sheet__actions) {
+  margin-bottom: var(--space-24);
+}
+
+.operations-app .ops-sheet__actions .primary-action,
+.operations-app .ops-sheet__actions .secondary-action {
+  justify-content: center;
+  border-radius: var(--radius-8);
+}
+
+.operations-app .ops-sheet__note {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.operations-app .ops-sheet__note strong {
+  color: var(--ink);
+}
+
+@media (max-width: 1040px) {
+  .operations-app .ops-layout--panel-open .ops-layout__panel {
+    background: var(--paper);
+  }
+
+  /* A pantalla completa la acción queda al pie aunque la ficha sea corta. */
+  .operations-app .ops-sheet {
+    display: flex;
+    width: min(640px, 100%);
+    flex: 1 0 auto;
+    flex-direction: column;
+    margin-inline: auto;
+  }
+
+  .operations-app .ops-sheet__actions {
+    margin-top: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .operations-app .ops-sheet {
+    padding: var(--space-16) var(--space-16) 0;
+  }
+
+  .operations-app .ops-sheet__actions {
+    margin-inline: calc(-1 * var(--space-16));
+    padding-inline: var(--space-16);
+  }
+
+  .operations-app .ops-sheet > :last-child:not(.ops-sheet__actions) {
+    margin-bottom: var(--space-16);
+  }
+}

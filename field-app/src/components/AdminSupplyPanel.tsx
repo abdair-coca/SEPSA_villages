@@ -1,48 +1,52 @@
 /**
- * Panel derecho del administrador: datos del suministro seleccionado con la acción de crear orden (o ver la
- * orden activa si ya existe) y la lista paginada de órdenes recientes.
+ * Ficha del suministro elegido en la pestaña Suministros: identidad, deuda, datos para verificar y la acción de crear
+ * la orden (o ver la orden activa si ya existe). También la lista paginada de órdenes de la pestaña Órdenes.
  */
 import type { FormEvent } from "react";
 import type { DebtorRecord, WorkOrder } from "../domain/types";
 import { AppStateCard } from "./common/UiState";
 import { PaginationControls } from "./common/PaginationControls";
-import { AdminDataField } from "./AdminData";
+import { AdminDebt, AdminFact, AdminFacts } from "./AdminData";
 import { adminOrderStatusLabel, adminOrderStatusTone } from "../utils/labels";
 import { formatAdminCoordinates, formatAdminDate, formatAdminRelativeDate, joinAdminValues } from "../utils/format";
 
 export function SelectedSupplyPanel({ debtor, activeOrder, busy, onCreateOrder, onViewOrder }: { debtor: DebtorRecord; activeOrder?: WorkOrder; busy: boolean; onCreateOrder: (event: FormEvent) => void; onViewOrder: (orderId: string) => void }) {
-    return <div className="selected-supply-content">
-      <div className="selected-supply-heading"><span className="panel-heading__icon panel-heading__icon--document" aria-hidden="true" /><div><span className="eyebrow">Crear y asignar orden de corte</span><h2 id="selected-supply-title">Crear y asignar orden de corte</h2><p>Verifica la información del suministro y genera la orden.</p></div></div>
-      <SupplyDataCard debtor={debtor} />
-
-      <form className={activeOrder ? "supply-order-action supply-order-action--active" : "supply-order-action"} onSubmit={activeOrder ? undefined : onCreateOrder}><div className="create-order-summary"><span className="eyebrow">{activeOrder ? "Orden de corte activa" : "Acción disponible"}</span><strong>{activeOrder ? "Este suministro ya tiene una orden activa" : "Crear una orden de corte"}</strong><span>{activeOrder ? `Creada ${formatAdminRelativeDate(activeOrder.createdAt)} · ${activeOrder.assignedTechnicianId ? `Asignada a ${activeOrder.assignedTechnicianName ?? "Técnico asignado"}` : "Sin técnico asignado"}` : "Confirma el suministro y asigna un técnico antes de crearla."}</span></div><button className={activeOrder ? "primary-action primary-action--success" : "primary-action"} type={activeOrder ? "button" : "submit"} onClick={activeOrder ? () => onViewOrder(activeOrder.orderId) : undefined} disabled={busy}>{activeOrder ? "Ver orden de corte" : "Crear orden de corte"}<span>→</span></button></form>
-
-    </div>;
+  const invoices = `${debtor.monthsPending} ${debtor.monthsPending === 1 ? "factura vencida" : "facturas vencidas"}`;
+  return (
+    <article className="ops-sheet" aria-labelledby="selected-supply-title">
+      <header className="ops-sheet__head">
+        <h2 id="selected-supply-title" className="ops-sheet__title">{debtor.customerName}</h2>
+        <p className="ops-sheet__subtitle">{debtor.address || debtor.locality}</p>
+      </header>
+      <AdminDebt cents={debtor.debtCents} detail={invoices} />
+      <AdminFacts label="Datos del suministro">
+        <AdminFact label="Cuenta" value={debtor.accountId} />
+        <AdminFact label="Suministro" value={debtor.supplyId} />
+        <AdminFact label="Medidor" value={joinAdminValues(debtor.meterId, debtor.meterBrand)} />
+        <AdminFact label="Circuito" value={debtor.circuit} />
+        <AdminFact label="Área y localidad" value={joinAdminValues(debtor.areaName ?? debtor.area, debtor.locality)} />
+        <AdminFact label="Ruta y orden" value={joinAdminValues(debtor.routeName ?? debtor.route, debtor.routeOrder)} />
+        <AdminFact label="Tarifa" value={debtor.tariff} />
+        <AdminFact label="Estado" value={debtor.supplyStatus} />
+        <AdminFact label="Teléfono" value={debtor.contactPhone} />
+        <AdminFact label="Coordenadas (catastro)" value={formatAdminCoordinates(debtor.cadastralLatitude, debtor.cadastralLongitude)} technical />
+      </AdminFacts>
+      {activeOrder ? (
+        <footer className="ops-sheet__actions">
+          <p className="ops-sheet__note"><strong>Ya tiene una orden activa</strong><span>{activeOrder.assignedTechnicianId ? `Asignada a ${activeOrder.assignedTechnicianName ?? "un técnico"}` : "Sin técnico asignado"} · creada el {formatAdminRelativeDate(activeOrder.createdAt)}</span></p>
+          <button className="secondary-action" type="button" onClick={() => onViewOrder(activeOrder.orderId)} disabled={busy}>Ver orden</button>
+        </footer>
+      ) : (
+        <form className="ops-sheet__actions" onSubmit={onCreateOrder}>
+          <button className="primary-action" type="submit" disabled={busy}>Crear orden de corte</button>
+        </form>
+      )}
+    </article>
+  );
 }
 
 export function EmptySupplyPanel() {
-  return <div className="selected-supply-content selected-supply-content--empty">
-    <div className="selected-supply-heading"><span className="panel-heading__icon panel-heading__icon--document" aria-hidden="true" /><div><span className="eyebrow">Crear y asignar orden de corte</span><h2 id="selected-supply-title">Crear y asignar orden de corte</h2><p>Verifica la información del suministro y genera la orden.</p></div></div>
-    <SupplyDataCard />
-    <div className="create-order-zone create-order-zone--empty"><div className="create-order-summary"><span className="eyebrow">Crear y asignar orden de corte</span><strong>Selecciona un suministro moroso</strong><span>La acción estará disponible después de revisar sus datos.</span></div><button className="primary-action" type="button" disabled>Crear orden de corte<span>→</span></button></div>
-  </div>;
-}
-
-function SupplyDataCard({ debtor }: { debtor?: DebtorRecord }) {
-  return <section className="supply-context-card"><h3>Datos del suministro seleccionado</h3><div className="supply-data-grid">
-    <AdminDataField label="Cliente" value={debtor?.customerName} icon="client" emptyValue="-" />
-    <AdminDataField label="Dirección" value={debtor?.address} icon="address" emptyValue="-" />
-    <AdminDataField label="Cuenta" value={debtor?.accountId} icon="account" emptyValue="-" />
-    <AdminDataField label="Circuito" value={debtor?.circuit} icon="circuit" emptyValue="-" />
-    <AdminDataField label="Suministro" value={debtor?.supplyId} icon="supply" emptyValue="-" />
-    <AdminDataField label="Área / localidad" value={debtor ? joinAdminValues(debtor.areaName ?? debtor.area, debtor.locality) : undefined} icon="area" emptyValue="-" />
-    <AdminDataField label="Medidor / marca" value={debtor ? joinAdminValues(debtor.meterId, debtor.meterBrand) : undefined} icon="meter" emptyValue="-" />
-    <AdminDataField label="Estado del cliente" value={debtor?.supplyStatus} icon="status" emptyValue="-" />
-    <AdminDataField label="Ruta / orden" value={debtor ? joinAdminValues(debtor.routeName ?? debtor.route, debtor.routeOrder) : undefined} icon="route" emptyValue="-" />
-    <AdminDataField label="Tarifa / estado" value={debtor ? joinAdminValues(debtor.tariff, debtor.supplyStatus) : undefined} icon="tariff" emptyValue="-" />
-    <AdminDataField label="Coordenadas (catastro)" value={debtor ? formatAdminCoordinates(debtor.cadastralLatitude, debtor.cadastralLongitude) : undefined} icon="coordinates" technical emptyValue="-" />
-    <AdminDataField label="Teléfono de contacto" value={debtor?.contactPhone} icon="phone" emptyValue="-" />
-  </div></section>;
+  return <AppStateCard tone="empty" layout="inline" className="ops-panel__empty" title="Elige un suministro" description="Aquí aparecen sus datos y la acción para crear la orden." />;
 }
 
 export function RecentOrdersPreview({ orders, totalOrders, selectedOrderId, page, totalPages, onSelect, onPageChange }: { orders: WorkOrder[]; totalOrders: number; selectedOrderId: string; page: number; totalPages: number; onSelect: (orderId: string) => void; onPageChange: (page: number) => void }) {
