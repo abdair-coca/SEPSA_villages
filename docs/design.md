@@ -1,6 +1,6 @@
 # Guía de diseño de interfaz
 
-Esta guía define el lenguaje visual vigente de la aplicación y las reglas obligatorias para nuevas pantallas y features. La implementación de referencia está en `field-app/src/styles/tokens.css`, `field-app/src/styles/app.css` y las hojas `field-*.css` y `login.css` de `field-app/src/styles/`; los cambios visuales deben conservar coherencia con el shell compartido de administración y campo.
+Esta guía define el lenguaje visual vigente de la aplicación y las reglas obligatorias para nuevas pantallas y features. La implementación de referencia está en `field-app/src/styles/tokens.css`, `field-app/src/styles/app.css` y las hojas `field-*.css`, `admin-*.css` y `login.css` de `field-app/src/styles/`; los cambios visuales deben conservar coherencia con el shell compartido de administración y campo.
 
 ## Dirección visual
 
@@ -82,7 +82,8 @@ Antes de considerar lista una feature visual, debe cumplir todos estos puntos:
 - A partir del breakpoint de `1000px`, los diseños de contenido y panel lateral pasan a una sola columna.
 - En móvil el shell es una barra plana de borde a borde (56 px más el área segura); en escritorio conserva la cabecera flotante.
 - En móvil las listas del técnico se recorren con scroll, sin paginar de a un elemento: **Mis órdenes**, **Pendientes** y los datos, kardex y actividad del detalle (D039). En escritorio **Mis órdenes** pagina de 5 en 5. Los filtros de estado son chips siempre visibles, en una fila desplazable en móvil.
-- Las tarjetas de lista son tocables completas: el nombre es el botón y su área cubre la tarjeta (`.order-row__open::after`).
+- Las tarjetas de lista son tocables completas: el nombre es el botón y su área cubre la tarjeta (`.order-row__open::after`, `.ops-row__open::after`). Si la fila lleva casilla, la casilla queda por encima y mide 44 px.
+- El administrador trabaja en dos pestañas, **Suministros** y **Órdenes**, con lista a la izquierda y ficha fija a la derecha; hasta 1040 px la ficha ocupa la pantalla con **‹ Volver** y la acción principal fija al pie (D040). La selección en lote es una barra fija abajo. Sus diálogos se abren como hoja inferior en móvil.
 - El detalle de orden en móvil es una pantalla de app: identidad y pestañas fijas arriba, contenido con scroll y acciones fijas abajo, sobre la navegación inferior.
 - Las tablas de datos de solo lectura se convierten en tarjetas por debajo de `760px`: cada celda lleva `data-label` con el nombre de su columna, y el encabezado de la tabla se oculta. Las operaciones por conciliar no usan tabla: son tarjetas paginadas en un diálogo que se abre desde el menú de cuenta, y sus contadores muestran solo cifras (D024).
 - En móvil se usa la navegación inferior existente, se respetan áreas seguras y las listas/detalles se adaptan al flujo de una sola tarea.
@@ -93,6 +94,7 @@ Antes de considerar lista una feature visual, debe cumplir todos estos puntos:
 
 - Tokens y tema: [`../field-app/src/styles/tokens.css`](../field-app/src/styles/tokens.css).
 - Estilos compartidos y responsivos: [`../field-app/src/styles/app.css`](../field-app/src/styles/app.css) y [`../field-app/src/styles/`](../field-app/src/styles/).
+- Administrador: `admin-layout.css` (cabecera, pestañas, lista + ficha, chips de órdenes), `admin-supplies.css` (búsqueda, filas y barra de lote), `admin-sheet.css` (fichas de suministro y orden) y `admin-dialogs.css` (crear y asignar). `admin-composition.css`, `admin-order-control.css` y `admin-order-review.css` conservan lo histórico aún en uso (conciliación, base de diálogos, `sr-only`).
 - Pantallas del técnico, una hoja por pantalla: `field-navigation.css` (navegación inferior), `field-home.css` (inicio y bloque de sincronización), `field-orders.css` (Mis órdenes), `field-order-review.css` (detalle móvil) y `field-capture.css` (captura por pasos). Inicio de sesión: `login.css`. Las hojas `tech-*.css` restantes son estilos históricos de mapa, cola, detalle de escritorio y diálogos; al tocar una pantalla, sus reglas pasan a su hoja `field-*.css` y se borran las que quedan sin uso.
 - Shell y componentes: `field-app/src/components/AppHeader.tsx` y, en `field-app/src/components/common/`, `UiState.tsx`, `Modal.tsx`, `SearchField.tsx` y `PaginationControls.tsx`.
 - Reglas de operación, offline y autorización: [`RULES.md`](RULES.md), [`features/cuts.md`](features/cuts.md) y [`features/synchronization.md`](features/synchronization.md).

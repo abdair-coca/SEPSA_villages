@@ -16,13 +16,15 @@ Las capturas de este manual son del modo simulado, con datos de demostración, n
 
 **Cambiar de rol.** Si la cuenta tiene los dos roles, el menú de perfil ofrece **Cambiar a Técnico** o **Cambiar a Administrador**. El cambio requiere conexión.
 
-**Buscar morosos.** En **Buscar morosos** se usan el buscador o los filtros **Área**, **Localidad**, **Ruta**, **Facturas vencidas** y **Estado del suministro**. Los resultados se ordenan por deuda. Antes de crear la orden se revisan cliente, dirección, cuenta, medidor, deuda y estado. Si ya hay una orden activa para el suministro, no se crea otra. La elegibilidad la decide el administrador al seleccionar el suministro.
+**Buscar morosos.** La pantalla tiene dos pestañas: **Suministros** y **Órdenes**. En **Suministros** se usan el buscador o los filtros **Área**, **Localidad**, **Ruta**, **Facturas vencidas (mín.)** y **Estado del suministro**, y se pulsa **Buscar** (en el teléfono, los filtros se abren con **Filtros**). Los resultados se ordenan por deuda. Al tocar un suministro se abre su ficha con cliente, dirección, deuda, cuenta, medidor y estado. Si ya hay una orden activa para el suministro, la ficha lo dice y ofrece **Ver orden**; no se crea otra. La elegibilidad la decide el administrador al seleccionar el suministro.
 
-![Centro de control del administrador: búsqueda de morosos y datos del suministro](img/admin-panel-1280.png)
+![Pestaña Suministros: búsqueda de morosos y ficha del suministro](img/admin-panel-1280.png)
 
-**Crear y asignar.** Con los suministros marcados, pulsar **Crear orden de corte** o **Crear y asignar orden de corte**. En **Creación masiva** se revisa la lista, se elige el técnico en **Asignar a técnico** y se pulsa **Aceptar y crear órdenes**. Cada orden queda con creador, técnico, versión y estado `GENERADO`, y la acción queda en auditoría.
+**Crear y asignar.** Para una orden, pulsar **Crear orden de corte** en la ficha del suministro. Para varias, marcar las casillas (la casilla de la cabecera marca la página) y pulsar **Crear y asignar** en la barra inferior. En el diálogo se elige el **Técnico**, se revisa la lista con la deuda total y se pulsa **Crear orden** o **Crear N órdenes**. Cada orden queda con creador, técnico, versión y estado `GENERADO`, y la acción queda en auditoría.
 
-![Creación masiva: selección del técnico y confirmación de las órdenes](img/admin-crear-asignar-1280.png)
+**Órdenes.** La pestaña **Órdenes** lista todas las órdenes con filtros **Todas**, **Sin asignar**, **Asignadas**, **Ejecutadas** y **Anuladas** (y **Físico incierto** o **Reconectadas** cuando hay). Al tocar una orden se abre su ficha: estado, técnico, deuda por periodo y, en **Referencia**, el CUC con **Copiar**. Si no tiene técnico, **Asignar técnico** abre el diálogo de asignación. El total de trazas de auditoría figura en el menú de cuenta.
+
+![Crear y asignar en lote: técnico, lista con deuda y confirmación](img/admin-crear-asignar-1280.png)
 
 **Operaciones por conciliar.** Desde el menú de cuenta (avatar) se abre un diálogo de solo lectura con tres contadores y la lista de casos: conflictos, autorizaciones usadas cuya operación no llegó y operaciones cerradas porque la autorización no se usó. El técnico las verifica desde su dispositivo.
 
