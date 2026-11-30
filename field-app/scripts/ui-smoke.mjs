@@ -48,7 +48,7 @@ try {
     await waitFor(`document.querySelector('.login-form [role="alert"]') !== null`);
   }
   await login("admin.simulated", "SIMULATED-admin-003");
-  await waitFor(`document.querySelector('.operations-search .admin-record') !== null`);
+  await waitFor(`document.querySelector('.ops-row') !== null`);
   if (!baseline) observations.push({ check: "login-retry", passed: true });
   await viewport(1280, 900);
   await screenshot("admin-1280");

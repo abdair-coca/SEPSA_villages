@@ -73,6 +73,7 @@ export function OperationsApp({ authority, session, onLogout, roleSwitch }: Oper
   const [searching, setSearching] = useState(false);
   const [view, setView] = useState<AdminView>("supplies");
   const [orderFilter, setOrderFilter] = useState<AdminOrderFilter>("all");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const refreshSequence = useRef(0);
   const supplySequence = useRef(0);
   const mounted = useRef(false);
@@ -482,12 +483,15 @@ export function OperationsApp({ authority, session, onLogout, roleSwitch }: Oper
                 loadError={loadError}
                 searching={searching}
                 busy={busy}
+                filtersOpen={filtersOpen}
                 onFiltersChange={setFilters}
                 onAreaChange={changeArea}
                 onSearch={search}
                 onClear={clearFilters}
+                onToggleFilters={() => setFiltersOpen((open) => !open)}
                 onToggleAll={toggleAllDebtors}
                 onPrepareBatch={prepareBatch}
+                onClearSelection={() => setSelectedDebtorIds([])}
                 onSelectDebtor={selectDebtor}
                 onToggleDebtor={toggleDebtor}
                 onRetry={loadAdminData}

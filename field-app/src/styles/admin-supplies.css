@@ -1,0 +1,446 @@
+/* Administrador · pestaña Suministros: buscador, filtros (plegables en móvil), filas y barra de lote (D040). */
+.operations-app .ops-supplies {
+  display: grid;
+  gap: var(--space-12);
+  min-width: 0;
+}
+
+.operations-app .ops-search {
+  display: grid;
+  gap: var(--space-12);
+  padding: var(--space-16);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--paper);
+}
+
+.operations-app .ops-search__row {
+  display: flex;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.operations-app .ops-search__field {
+  flex: 1 1 auto;
+}
+
+.operations-app .ops-search__toggle {
+  display: none;
+}
+
+/* En escritorio los cinco filtros y las acciones caben en dos filas de tres. */
+.operations-app .ops-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-12);
+}
+
+.operations-app .ops-filters .text-field {
+  gap: var(--space-4);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+}
+
+.operations-app .ops-filters .text-field input,
+.operations-app .ops-filters .text-field select {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-8);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: var(--text-control);
+  line-height: var(--text-control-line);
+}
+
+.operations-app .ops-filters .text-field input:focus-visible,
+.operations-app .ops-filters .text-field select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.operations-app .ops-filters__actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-8);
+}
+
+.operations-app .ops-filters__actions .primary-action,
+.operations-app .ops-filters__actions .secondary-action {
+  min-height: var(--control-height);
+  justify-content: center;
+  border-radius: var(--radius-8);
+  font-size: var(--text-control);
+  line-height: var(--text-control-line);
+}
+
+.operations-app .ops-filters__actions .secondary-action {
+  padding-inline: var(--space-16);
+}
+
+/* Cabecera de la lista: casilla de página y conteo. */
+.operations-app .ops-list-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--control-height);
+}
+
+.operations-app .ops-list-head__text {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.operations-app .ops-list-head__text strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Casilla propia (botón con role="checkbox") para poder mostrar el estado mixto. */
+.operations-app .ops-check {
+  display: grid;
+  width: var(--control-height);
+  height: var(--control-height);
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-8);
+  background: transparent;
+}
+
+.operations-app .ops-check:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.operations-app .ops-check:disabled {
+  opacity: .45;
+}
+
+.operations-app .ops-check__box {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #9aa19d;
+  border-radius: var(--radius-4);
+  background: var(--paper);
+}
+
+.operations-app .ops-check[aria-checked="true"] .ops-check__box,
+.operations-app .ops-check[aria-checked="mixed"] .ops-check__box {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.operations-app .ops-check[aria-checked="true"] .ops-check__box::after {
+  position: absolute;
+  top: 1px;
+  left: 5px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--paper);
+  border-width: 0 2px 2px 0;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.operations-app .ops-check[aria-checked="mixed"] .ops-check__box::after {
+  position: absolute;
+  top: 7px;
+  left: 3px;
+  width: 10px;
+  height: 2px;
+  background: var(--paper);
+  content: "";
+}
+
+/* Filas. */
+.operations-app .ops-rows {
+  display: grid;
+  gap: var(--space-8);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.operations-app .ops-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--control-height) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-16) var(--space-8) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  background: var(--paper);
+  transition: border-color var(--motion-control) var(--ease-field), box-shadow var(--motion-control) var(--ease-field), background-color var(--motion-control) var(--ease-field);
+}
+
+.operations-app .ops-row:hover {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+  box-shadow: 0 4px 16px rgba(47, 43, 35, .06);
+}
+
+.operations-app .ops-row:has(.ops-row__open:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.operations-app .ops-row--checked {
+  background: #fffaf2;
+}
+
+.operations-app .ops-row--selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.operations-app .ops-row__check {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: var(--control-height);
+  height: var(--control-height);
+  place-items: center;
+  cursor: pointer;
+}
+
+.operations-app .ops-row__check input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.operations-app .ops-row__open {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border: 0;
+  color: var(--ink);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* El área del botón cubre la fila; la casilla queda por encima. */
+.operations-app .ops-row__open::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  content: "";
+}
+
+.operations-app .ops-row__open:focus-visible {
+  outline: 0;
+}
+
+.operations-app .ops-row__name {
+  overflow: hidden;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.operations-app .ops-row__meta {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.operations-app .ops-row__meta + .ops-row__meta {
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+}
+
+.operations-app .ops-row__debt {
+  display: grid;
+  justify-items: end;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.operations-app .ops-row__debt strong {
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.operations-app .ops-row__debt small {
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+}
+
+.operations-app .ops-pager {
+  margin-top: var(--space-4);
+}
+
+.operations-app .ops-state,
+.operations-app .ops-empty {
+  margin: 0;
+}
+
+/* Barra de lote: fija abajo mientras haya seleccionados. */
+.operations-app .ops-batch {
+  position: fixed;
+  bottom: calc(var(--space-24) + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: var(--layer-navigation);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-8);
+  width: min(720px, calc(100% - 48px));
+  padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+  border-radius: var(--radius-16);
+  color: var(--paper);
+  background: var(--ink);
+  box-shadow: 0 16px 40px rgba(30, 36, 35, .28);
+  transform: translateX(-50%);
+  animation: ops-batch-in var(--motion-enter) var(--ease-field);
+}
+
+.operations-app .ops-batch__text {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+}
+
+.operations-app .ops-batch__text strong {
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 700;
+}
+
+.operations-app .ops-batch__text span {
+  color: rgba(255, 255, 255, .7);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+}
+
+.operations-app .ops-batch__clear {
+  min-height: var(--control-height);
+  padding: 0 var(--space-12);
+  border: 0;
+  border-radius: var(--radius-8);
+  color: var(--paper);
+  background: transparent;
+  font-size: var(--text-control);
+  line-height: var(--text-control-line);
+  font-weight: 600;
+}
+
+.operations-app .ops-batch__clear:hover:not(:disabled) {
+  background: rgba(255, 255, 255, .12);
+}
+
+.operations-app .ops-batch .primary-action {
+  min-height: var(--control-height);
+  justify-content: center;
+  border-radius: var(--radius-8);
+  font-size: var(--text-control);
+  line-height: var(--text-control-line);
+}
+
+.operations-app .ops-batch button:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+
+@keyframes ops-batch-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .operations-app .ops-batch {
+    animation: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .operations-app .ops-search {
+    padding: var(--space-12);
+  }
+
+  .operations-app .ops-search__toggle {
+    display: inline-flex;
+    min-height: var(--control-height);
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--space-8);
+    padding: 0 var(--space-12);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-8);
+    color: var(--ink);
+    background: var(--paper);
+    font-size: var(--text-control);
+    line-height: var(--text-control-line);
+    font-weight: 600;
+  }
+
+  .operations-app .ops-search__toggle[aria-expanded="true"] {
+    border-color: var(--ink);
+  }
+
+  .operations-app .ops-search__toggle-count {
+    display: inline-grid;
+    min-width: 20px;
+    height: 20px;
+    place-items: center;
+    border-radius: var(--radius-pill);
+    color: var(--paper);
+    background: var(--accent);
+    font-size: var(--text-caption);
+    line-height: var(--text-caption-line);
+    font-weight: 700;
+  }
+
+  .operations-app .ops-filters {
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .operations-app .ops-filters[data-open="true"] {
+    display: grid;
+  }
+
+  .operations-app .ops-filters__actions {
+    grid-column: 1 / -1;
+  }
+
+  .operations-app .ops-row {
+    grid-template-columns: var(--control-height) minmax(0, 1fr) auto;
+    padding-right: var(--space-12);
+  }
+
+  .operations-app .ops-batch {
+    bottom: calc(var(--space-12) + env(safe-area-inset-bottom));
+    grid-template-columns: auto minmax(0, 1fr);
+    width: calc(100% - 24px);
+    padding: var(--space-12);
+  }
+
+  .operations-app .ops-batch__text {
+    grid-column: 1 / -1;
+  }
+}

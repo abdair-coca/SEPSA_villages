@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import type { DebtorRecord, ReconciliationItem, Session, TechnicianRecord } from "../domain/types";
 import type { OperationsAuthorityPort } from "../ports/authority";
 import { OperationsApp } from "./OperationsApp";
-import { DebtorSearchPanel } from "../components/DebtorSearchPanel";
+import { AdminSelectionSummary, DebtorSearchPanel } from "../components/DebtorSearchPanel";
 import { AdminReconciliation } from "../components/AdminReconciliation";
 import { createDemoPackage } from "../bootstrap/simulated-runtime";
 
@@ -39,6 +39,8 @@ function elements(node: unknown): ReactElement<Record<string, unknown>>[] {
   const element = node as ReactElement<Record<string, unknown>>;
   // El panel de búsqueda antes era JSX en línea de la pantalla: se expande para seguir viendo su formulario y sus controles.
   if (element.type === DebtorSearchPanel) return [element, ...elements(DebtorSearchPanel(element.props as unknown as Parameters<typeof DebtorSearchPanel>[0]))];
+  // La barra de lote lleva la acción de crear y asignar: también se expande.
+  if (element.type === AdminSelectionSummary) return [element, ...elements(AdminSelectionSummary(element.props as unknown as Parameters<typeof AdminSelectionSummary>[0]))];
   return [element, ...elements(element.props.children)];
 }
 function deferred<T>() {
@@ -86,7 +88,7 @@ function setup() {
   };
 }
 const hasMessage = (nodes: ReturnType<typeof elements>, text: string) => nodes.some((node) => node.props.message === text || node.props.text === text || node.props.children === text);
-const isSearching = (nodes: ReturnType<typeof elements>) => nodes.some((node) => Array.isArray(node.props.children) && node.props.children.includes("Consultando…"));
+const isSearching = (nodes: ReturnType<typeof elements>) => nodes.some((node) => node.props.children === "Buscando…");
 const makeOrder = (orderId: string, debtorId: string) => ({ ...createDemoPackage("2026-09-29").orders[0], orderId, debtorId, accountId: `account-${debtorId}`, version: 1 });
 function openSingleCreation(render: () => ReactElement<Record<string, unknown>>[]) {
   (render().find((node) => node.props.debtor === debtor && "onSelect" in node.props)!.props.onSelect as Function)();
@@ -151,7 +153,7 @@ describe("administrative request ownership", () => {
     (render().find((node) => node.props.id === "admin-search")!.props.onChange as Function)("queued");
     render();
     await vi.advanceTimersByTimeAsync(100);
-    const pending = (render().find((node) => node.props.className === "filter-reset")!.props.onClick as Function)();
+    const pending = (render().find((node) => typeof node.props.className === "string" && node.props.className.includes("filter-reset"))!.props.onClick as Function)();
     render();
     await vi.advanceTimersByTimeAsync(300);
     expect(findDebtors).toHaveBeenCalledTimes(2);
@@ -201,7 +203,7 @@ describe("administrative request ownership", () => {
     expect(findDebtorPage).toHaveBeenLastCalledWith(expect.objectContaining({ offset: 7, limit: 7 }));
     const secondPage = render().filter((node) => "debtor" in node.props && "onToggle" in node.props);
     expect(secondPage).toHaveLength(1);
-    expect(secondPage[0].props.position).toBe(8);
+    expect(secondPage[0].props.debtor).toBe(supplies[7]);
     const summary = render().find((node) => "visibleSelectedCount" in node.props)!;
     expect(summary.props.selectedCount).toBe(1);
     expect(summary.props.visibleSelectedCount).toBe(0);

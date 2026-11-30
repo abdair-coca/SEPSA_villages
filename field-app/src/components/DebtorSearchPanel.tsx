@@ -1,6 +1,6 @@
 /**
- * Panel de búsqueda de morosos del administrador: texto, filtros (área, localidad, ruta, facturas vencidas,
- * estado), resultados paginados, selección individual o en lote y estados de carga/error/vacío.
+ * Pestaña Suministros del administrador: búsqueda por texto, filtros (área, localidad, ruta, facturas vencidas,
+ * estado; plegables en móvil), resultados paginados, selección en lote con barra fija y estados de carga/error/vacío.
  * Solo presenta y avisa cambios; la búsqueda y la creación las decide `screens/OperationsApp.tsx`.
  */
 import type { Dispatch, FormEvent, SetStateAction } from "react";
@@ -9,7 +9,6 @@ import { AppStateCard } from "./common/UiState";
 import { SearchField } from "./common/SearchField";
 import { PaginationControls } from "./common/PaginationControls";
 import type { AdminFilterOptions } from "../utils/filters";
-import { ADMIN_SUPPLIES_PAGE_SIZE } from "../utils/pagination";
 import { formatAdminMoney } from "../utils/format";
 
 /** Filtros del formulario de búsqueda (texto tal como lo escribe el usuario). */
@@ -34,12 +33,16 @@ interface DebtorSearchPanelProps {
   loadError: string;
   searching: boolean;
   busy: boolean;
+  /** En móvil los filtros se pliegan; en escritorio siempre se ven. */
+  filtersOpen: boolean;
   onFiltersChange: Dispatch<SetStateAction<SearchFilters>>;
   onAreaChange: (area: string) => void;
   onSearch: (event: FormEvent) => void;
   onClear: () => Promise<void>;
+  onToggleFilters: () => void;
   onToggleAll: () => void;
   onPrepareBatch: () => void;
+  onClearSelection: () => void;
   onSelectDebtor: (debtorId: string) => void;
   onToggleDebtor: (debtorId: string) => void;
   onRetry: () => Promise<void>;
@@ -47,61 +50,96 @@ interface DebtorSearchPanelProps {
 }
 
 export function DebtorSearchPanel({
-  filters, availableFilterOptions, debtors, totalDebtors, suppliesPageData, selectedDebtor, selectedDebtorIds, loading, loadError, searching, busy,
-  onFiltersChange, onAreaChange, onSearch, onClear, onToggleAll, onPrepareBatch, onSelectDebtor, onToggleDebtor, onRetry, onSuppliesPageChange,
+  filters, availableFilterOptions, debtors, totalDebtors, suppliesPageData, selectedDebtor, selectedDebtorIds, loading, loadError, searching, busy, filtersOpen,
+  onFiltersChange, onAreaChange, onSearch, onClear, onToggleFilters, onToggleAll, onPrepareBatch, onClearSelection, onSelectDebtor, onToggleDebtor, onRetry, onSuppliesPageChange,
 }: DebtorSearchPanelProps) {
-  const allDebtorsSelected = debtors.length > 0 && debtors.every((debtor) => selectedDebtorIds.includes(debtor.debtorId));
+  const pageSelectedCount = debtors.filter((debtor) => selectedDebtorIds.includes(debtor.debtorId)).length;
+  const allDebtorsSelected = debtors.length > 0 && pageSelectedCount === debtors.length;
+  const activeFilters = countActiveFilters(filters);
 
   return (
-          <section className="panel operations-search" aria-labelledby="supplies-title">
-            <div className="panel-heading"><span className="panel-heading__icon panel-heading__icon--list" aria-hidden="true" /><div><span className="eyebrow">Buscar morosos</span><h2 id="supplies-title">Buscar morosos</h2><p className="panel-subtitle">Busca y selecciona un suministro para crear una orden de corte.</p></div><span className="count-badge">{totalDebtors} resultados</span></div>
-            <form className="admin-search-form admin-search-form--extended" onSubmit={onSearch}>
-              <SearchField id="admin-search" label="Buscar morosos" value={filters.query} onChange={(query) => onFiltersChange((current) => ({ ...current, query }))} onClear={() => onFiltersChange((current) => ({ ...current, query: "" }))} busy={searching} disabled={busy} placeholder="Buscar por nombre, cuenta, área, localidad, ruta o estado" />
-              <div className="compact-filters">
-                 <label className="text-field"><span>Área</span><select value={filters.area} onChange={(event) => onAreaChange(event.target.value)}><option value="">Todas</option>{availableFilterOptions.areas.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-                 <label className="text-field"><span>Localidad</span><select value={filters.locality} onChange={(event) => onFiltersChange({ ...filters, locality: event.target.value })}><option value="">Todas</option>{availableFilterOptions.localities.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-                 <label className="text-field"><span>Ruta</span><select value={filters.route} onChange={(event) => onFiltersChange({ ...filters, route: event.target.value })}><option value="">Todas</option>{availableFilterOptions.routes.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-                <label className="text-field"><span>Facturas vencidas</span><input type="number" min="0" inputMode="numeric" value={filters.minMonthsPending} onChange={(event) => onFiltersChange({ ...filters, minMonthsPending: event.target.value })} /></label>
-                 <label className="text-field"><span>Estado del suministro</span><select value={filters.supplyStatus} onChange={(event) => onFiltersChange({ ...filters, supplyStatus: event.target.value })}><option value="">Todos</option>{availableFilterOptions.statuses.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-              </div>
-               <div className="filter-actions"><button className="primary-action" type="submit" disabled={searching || busy}>{searching ? "Consultando…" : "Buscar morosos"}<span>→</span></button><button className="filter-reset" type="button" onClick={() => void onClear()} disabled={searching || busy}>Limpiar</button><button className="secondary-action filter-select-all" type="button" onClick={onToggleAll} disabled={!debtors.length || searching || busy}>{allDebtorsSelected ? "Quitar página" : "Seleccionar página"}</button>{selectedDebtorIds.length ? <button className="primary-action filter-batch-action" type="button" onClick={onPrepareBatch} disabled={busy}>Crear y asignar ({selectedDebtorIds.length})<span>→</span></button> : null}</div>
-            </form>
+    <section className="ops-supplies" aria-labelledby="supplies-title">
+      <h2 id="supplies-title" className="sr-only">Suministros con mora</h2>
+      <form className="ops-search" onSubmit={onSearch}>
+        <div className="ops-search__row">
+          <SearchField id="admin-search" className="ops-search__field" label="Buscar suministros" value={filters.query} onChange={(query) => onFiltersChange((current) => ({ ...current, query }))} onClear={() => onFiltersChange((current) => ({ ...current, query: "" }))} busy={searching} disabled={busy} placeholder="Buscar suministro" />
+          <button className="ops-search__toggle" type="button" aria-expanded={filtersOpen} aria-controls="ops-filters" onClick={onToggleFilters}>
+            Filtros{activeFilters ? <span className="ops-search__toggle-count">{activeFilters}</span> : null}
+          </button>
+        </div>
+        <div id="ops-filters" className="ops-filters" data-open={filtersOpen}>
+          <label className="text-field"><span>Área</span><select value={filters.area} onChange={(event) => onAreaChange(event.target.value)}><option value="">Todas</option>{availableFilterOptions.areas.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          <label className="text-field"><span>Localidad</span><select value={filters.locality} onChange={(event) => onFiltersChange({ ...filters, locality: event.target.value })}><option value="">Todas</option>{availableFilterOptions.localities.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          <label className="text-field"><span>Ruta</span><select value={filters.route} onChange={(event) => onFiltersChange({ ...filters, route: event.target.value })}><option value="">Todas</option>{availableFilterOptions.routes.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          <label className="text-field"><span>Facturas vencidas (mín.)</span><input type="number" min="0" inputMode="numeric" value={filters.minMonthsPending} onChange={(event) => onFiltersChange({ ...filters, minMonthsPending: event.target.value })} /></label>
+          <label className="text-field"><span>Estado del suministro</span><select value={filters.supplyStatus} onChange={(event) => onFiltersChange({ ...filters, supplyStatus: event.target.value })}><option value="">Todos</option>{availableFilterOptions.statuses.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+          <div className="ops-filters__actions">
+            <button className="primary-action" type="submit" disabled={searching || busy}>{searching ? "Buscando…" : "Buscar"}</button>
+            <button className="secondary-action filter-reset" type="button" onClick={() => void onClear()} disabled={searching || busy}>Limpiar</button>
+          </div>
+        </div>
+      </form>
 
-            <AdminSelectionSummary selectedCount={selectedDebtorIds.length} visibleSelectedCount={suppliesPageData.items.filter((debtor) => selectedDebtorIds.includes(debtor.debtorId)).length} />
+      <div className="ops-list-head">
+        <button className="filter-select-all ops-check" type="button" role="checkbox" aria-checked={allDebtorsSelected ? true : pageSelectedCount ? "mixed" : false} aria-label="Seleccionar los suministros de esta página" onClick={onToggleAll} disabled={!debtors.length || searching || busy}>
+          <span className="ops-check__box" aria-hidden="true" />
+        </button>
+        <p className="ops-list-head__text"><strong>{loading ? "Buscando suministros…" : `${totalDebtors} ${totalDebtors === 1 ? "suministro" : "suministros"}`}</strong> ordenados por deuda</p>
+      </div>
 
-             <div className="results-heading"><span><strong>{loading ? "Consultando suministros…" : `${totalDebtors} suministros encontrados`}</strong><small>Ordenados por deuda pendiente</small></span></div>
-              {loading ? <AdminLoadingState /> : loadError && !debtors.length ? <AdminErrorState message={loadError} onRetry={() => void onRetry()} /> : <>
-                <div className="admin-record-list">{suppliesPageData.items.map((debtor, index) => <DebtorItem key={debtor.debtorId} debtor={debtor} position={(suppliesPageData.page - 1) * ADMIN_SUPPLIES_PAGE_SIZE + index + 1} selected={selectedDebtor === debtor.debtorId} checked={selectedDebtorIds.includes(debtor.debtorId)} onSelect={() => onSelectDebtor(debtor.debtorId)} onToggle={() => onToggleDebtor(debtor.debtorId)} />)}</div>
-                {suppliesPageData.totalPages > 1 ? <PaginationControls className="admin-pagination supply-pagination" label="Paginación de suministros" page={suppliesPageData.page} totalPages={suppliesPageData.totalPages} onPrevious={() => onSuppliesPageChange(suppliesPageData.page - 1)} onNext={() => onSuppliesPageChange(suppliesPageData.page + 1)} /> : null}
-                {loadError ? <AdminInlineError message={loadError} onRetry={() => void onRetry()} /> : null}
-                {!debtors.length && !loadError ? <AppStateCard tone="empty" layout="inline" className="empty-state" title="No hay resultados con estos filtros" description="Ajusta la búsqueda y vuelve a consultar." /> : null}
-              </>}
+      {loading ? <AdminLoadingState /> : loadError && !debtors.length ? <AdminErrorState message={loadError} onRetry={() => void onRetry()} /> : <>
+        <ul className="ops-rows">{suppliesPageData.items.map((debtor) => <DebtorItem key={debtor.debtorId} debtor={debtor} selected={selectedDebtor === debtor.debtorId} checked={selectedDebtorIds.includes(debtor.debtorId)} onSelect={() => onSelectDebtor(debtor.debtorId)} onToggle={() => onToggleDebtor(debtor.debtorId)} />)}</ul>
+        {suppliesPageData.totalPages > 1 ? <PaginationControls className="ops-pager" label="Paginación de suministros" page={suppliesPageData.page} totalPages={suppliesPageData.totalPages} onPrevious={() => onSuppliesPageChange(suppliesPageData.page - 1)} onNext={() => onSuppliesPageChange(suppliesPageData.page + 1)} /> : null}
+        {loadError ? <AdminInlineError message={loadError} onRetry={() => void onRetry()} /> : null}
+        {!debtors.length && !loadError ? <AppStateCard tone="empty" layout="inline" className="ops-empty" title="Sin resultados con estos filtros" description="Cambia la búsqueda o pulsa Limpiar." /> : null}
+      </>}
 
-          </section>
+      <AdminSelectionSummary selectedCount={selectedDebtorIds.length} visibleSelectedCount={pageSelectedCount} busy={busy} onClear={onClearSelection} onCreate={onPrepareBatch} />
+    </section>
   );
 }
 
-export function AdminSelectionSummary({ selectedCount, visibleSelectedCount }: { selectedCount: number; visibleSelectedCount: number }) {
+/** Barra fija de la selección en lote: cuántos hay, quitar la selección y crear las órdenes. */
+export function AdminSelectionSummary({ selectedCount, visibleSelectedCount, busy = false, onClear, onCreate }: { selectedCount: number; visibleSelectedCount: number; busy?: boolean; onClear?: () => void; onCreate?: () => void }) {
   if (!selectedCount) return null;
-  return <div className="admin-selection-summary" role="status" aria-live="polite"><strong>{selectedCount} suministros seleccionados</strong><span>{visibleSelectedCount} en esta página · La selección se conserva al cambiar de página.</span></div>;
+  return (
+    <div className="ops-batch" role="region" aria-label="Selección en lote">
+      <p className="ops-batch__text" role="status" aria-live="polite"><strong>{selectedCount} {selectedCount === 1 ? "suministro seleccionado" : "suministros seleccionados"}</strong><span>{visibleSelectedCount} en esta página</span></p>
+      <button className="ops-batch__clear" type="button" onClick={onClear} disabled={busy}>Quitar selección</button>
+      <button className="primary-action filter-batch-action" type="button" onClick={onCreate} disabled={busy}>Crear y asignar</button>
+    </div>
+  );
+}
+
+/** Filtros distintos de "todos" (la búsqueda por texto no cuenta: está siempre a la vista). */
+export function countActiveFilters(filters: SearchFilters): number {
+  return [filters.area, filters.locality, filters.route, filters.minMonthsPending, filters.supplyStatus].filter((value) => value.trim() !== "").length;
 }
 
 function AdminLoadingState() {
-  return <AppStateCard as="div" className="admin-state-card" tone="loading" title="Cargando suministros" description="Estamos consultando información operativa." />;
+  return <AppStateCard as="div" className="ops-state" tone="loading" title="Cargando suministros" />;
 }
 
 function AdminErrorState({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return <AppStateCard as="div" className="admin-state-card" tone="error" title="No pudimos cargar los suministros" description={message} action={{ label: "Reintentar", onClick: onRetry, variant: "secondary" }} />;
+  return <AppStateCard as="div" className="ops-state" tone="error" title="No se pudieron cargar los suministros" description={message} action={{ label: "Reintentar", onClick: onRetry, variant: "secondary" }} />;
 }
 
 function AdminInlineError({ message, onRetry }: { message: string; onRetry: () => void }) {
-  return <AppStateCard tone="error" layout="inline" className="admin-inline-error" title="No pudimos actualizar los suministros" description={message} action={{ label: "Reintentar", onClick: onRetry, variant: "secondary" }} />;
+  return <AppStateCard tone="error" layout="inline" className="ops-state" title="No se pudieron actualizar los suministros" description={message} action={{ label: "Reintentar", onClick: onRetry, variant: "secondary" }} />;
 }
 
-function DebtorItem({ debtor, position, selected, checked, onSelect, onToggle }: { debtor: DebtorRecord; position: number; selected: boolean; checked: boolean; onSelect: () => void; onToggle: () => void }) {
-  return <article className={selected ? "admin-record admin-record--selected" : "admin-record"}>
-    <span className="record-position" aria-hidden="true">{position}</span>
-    <label className="record-select" title="Seleccionar para lote"><input type="checkbox" checked={checked} onChange={onToggle} /><span className="sr-only">Lote</span></label>
-    <div className="record-review" role="button" tabIndex={0} onClick={onSelect} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(); } }}><span className="record-identity"><strong>{debtor.customerName}</strong><small>Cuenta {debtor.accountId} · Medidor {debtor.meterId}</small></span><span className="record-address"><strong>{debtor.address || `${debtor.locality}`}</strong><small>Ruta {debtor.routeName ?? debtor.route}</small></span><span className="record-debt"><b>Bs {formatAdminMoney(debtor.debtCents)}</b><small>{debtor.monthsPending} facturas</small></span><span className="record-state">{debtor.supplyStatus ?? "Estado no disponible"}</span></div>
-  </article>;
+/** Fila de suministro: la casilla elige para el lote; el resto de la fila abre su ficha. */
+function DebtorItem({ debtor, selected, checked, onSelect, onToggle }: { debtor: DebtorRecord; selected: boolean; checked: boolean; onSelect: () => void; onToggle: () => void }) {
+  const classes = ["ops-row", selected ? "ops-row--selected" : "", checked ? "ops-row--checked" : ""].filter(Boolean).join(" ");
+  return (
+    <li className={classes}>
+      <label className="ops-row__check"><input type="checkbox" checked={checked} onChange={onToggle} aria-label={`Seleccionar a ${debtor.customerName} para el lote`} /></label>
+      <button className="ops-row__open" type="button" onClick={onSelect} aria-current={selected || undefined}>
+        <span className="ops-row__name">{debtor.customerName}</span>
+        <span className="ops-row__meta">{debtor.address || debtor.locality}</span>
+        <span className="ops-row__meta">Cuenta {debtor.accountId} · Ruta {debtor.routeName ?? debtor.route}</span>
+      </button>
+      <span className="ops-row__debt"><strong>Bs {formatAdminMoney(debtor.debtCents)}</strong><small>{debtor.monthsPending} {debtor.monthsPending === 1 ? "factura" : "facturas"}</small></span>
+    </li>
+  );
 }

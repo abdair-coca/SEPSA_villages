@@ -24,7 +24,8 @@ describe("admin bulk selection summary", () => {
 
     expect(markup).toContain("9 suministros seleccionados");
     expect(markup).toContain("2 en esta página");
-    expect(markup).toContain("La selección se conserva al cambiar de página.");
+    expect(markup).toContain("Crear y asignar");
+    expect(markup).toContain("Quitar selección");
   });
 
   it("stays out of the way when no supplies are selected", () => {

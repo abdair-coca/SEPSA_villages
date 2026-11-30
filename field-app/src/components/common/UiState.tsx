@@ -7,7 +7,7 @@ type StateElement = "main" | "div";
 export interface AppStateCardProps {
   tone: StateTone;
   title: string;
-  description: string;
+  description?: string;
   action?: { label: string; onClick: () => void; variant?: "primary" | "secondary" };
   as?: StateElement;
   className?: string;
@@ -28,7 +28,7 @@ export function AppStateCard({ tone, title, description, action, as = "div", cla
     <Element {...props}>
       {tone === "loading" ? <span className="ui-state-card__mark" aria-hidden="true" /> : null}
       <h2>{title}</h2>
-      <p>{description}</p>
+      {description ? <p>{description}</p> : null}
       {action ? <button className={`${action.variant ?? "primary"}-action`} type="button" onClick={action.onClick}>{action.label}</button> : null}
     </Element>
   );
