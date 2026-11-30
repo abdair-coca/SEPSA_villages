@@ -52,9 +52,9 @@ describe("admin order creation confirmation", () => {
 
     expect(markup).toContain("Client One");
     expect(markup).toContain("Client Two");
-    expect(markup).toContain("Asignar a técnico");
+    expect(markup).toContain("Técnico");
     expect(markup).toContain("Cancelar");
-    expect(markup).toContain("Aceptar y crear órdenes");
+    expect(markup).toContain("Crear 2 órdenes");
   });
 
   it("blocks creation when refreshed results no longer contain every selected supply", () => {
@@ -67,6 +67,6 @@ describe("admin order creation confirmation", () => {
     expect(getMissingOrderCreationDebtorIds(dialog.debtorIds, refreshedDebtors)).toEqual(["supply-2"]);
     expect(markup).toContain("ID supply-2");
     expect(markup).toContain("No se puede confirmar");
-    expect(markup).toMatch(/<button[^>]*disabled="">Aceptar y crear órdenes/);
+    expect(markup).toMatch(/<button[^>]*disabled="">Crear 2 órdenes/);
   });
 });

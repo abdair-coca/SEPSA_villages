@@ -59,7 +59,6 @@ export function AdminReconciliation({ items, onClose }: { items: ReconciliationI
   return (
     <AppModal
       titleId="admin-reconciliation-title"
-      eyebrow="Seguimiento"
       title="Operaciones por conciliar"
       onClose={onClose}
       describedBy="admin-reconciliation-intro"

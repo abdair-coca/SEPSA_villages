@@ -1,0 +1,176 @@
+/* Administrador · diálogos de crear y asignar (D040). Van en un portal fuera de .operations-app: se acotan con .ops-dialog.
+   En móvil se abren como hoja inferior. */
+.ui-modal-root .admin-modal.ops-dialog {
+  width: min(520px, 100%);
+  gap: var(--space-16);
+  padding: var(--space-24);
+  border-radius: var(--radius-16);
+  background: var(--paper);
+}
+
+.ui-modal-root .ops-dialog .admin-modal__header h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+}
+
+.ui-modal-root .ops-dialog .admin-modal__header {
+  align-items: center;
+}
+
+.ui-modal-root .ops-dialog .ops-dialog__field {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  font-weight: 600;
+}
+
+.ui-modal-root .ops-dialog .ops-dialog__field select {
+  width: 100%;
+  min-height: var(--control-height);
+  padding: 0 var(--space-12);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-8);
+  color: var(--ink);
+  background: var(--paper);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.ui-modal-root .ops-dialog .ops-dialog__field select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ui-modal-root .ops-dialog .admin-modal__context {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  margin: 0;
+}
+
+.ui-modal-root .ops-dialog__summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 600;
+}
+
+.ui-modal-root .ops-dialog__list {
+  display: grid;
+  max-height: 280px;
+  margin: 0;
+  padding: 0 var(--space-12);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-12);
+  list-style: none;
+  overscroll-behavior: contain;
+}
+
+.ui-modal-root .ops-dialog__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  min-width: 0;
+  padding: var(--space-8) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ui-modal-root .ops-dialog__item:last-child {
+  border-bottom: 0;
+}
+
+.ui-modal-root .ops-dialog__item > span:first-child {
+  display: grid;
+  min-width: 0;
+}
+
+.ui-modal-root .ops-dialog__item strong {
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 600;
+}
+
+.ui-modal-root .ops-dialog__item small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption-line);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-modal-root .ops-dialog__item--missing strong {
+  color: var(--sepsa-red);
+}
+
+.ui-modal-root .ops-dialog__debt {
+  flex: 0 0 auto;
+  color: var(--ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+  font-weight: 600;
+}
+
+.ui-modal-root .ops-dialog__error {
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-8);
+  color: #a3271c;
+  background: var(--sepsa-red-soft);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line);
+}
+
+.ui-modal-root .ops-dialog .admin-modal__actions {
+  margin: 0;
+}
+
+.ui-modal-root .ops-dialog .admin-modal__actions .primary-action,
+.ui-modal-root .ops-dialog .admin-modal__actions .secondary-action {
+  min-height: 48px;
+  justify-content: center;
+  border-radius: var(--radius-8);
+}
+
+@media (max-width: 760px) {
+  .ui-modal-root.admin-modal-backdrop:has(.ops-dialog) {
+    place-items: end stretch;
+    padding: 0;
+  }
+
+  .ui-modal-root .admin-modal.ops-dialog {
+    width: 100%;
+    max-height: calc(92dvh - env(safe-area-inset-top));
+    padding: var(--space-16) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom));
+    border-width: 1px 0 0;
+    border-radius: var(--radius-16) var(--radius-16) 0 0;
+    animation: ops-dialog-up var(--motion-enter) var(--ease-field);
+  }
+
+  .ui-modal-root .ops-dialog__list {
+    max-height: 40dvh;
+  }
+}
+
+@keyframes ops-dialog-up {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-modal-root .admin-modal.ops-dialog {
+    animation: none;
+  }
+}
