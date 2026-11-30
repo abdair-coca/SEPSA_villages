@@ -203,6 +203,20 @@
   background: var(--accent-soft);
 }
 
+/* Filas de orden: comparten la fila de suministro sin casilla. */
+.operations-app .ops-row.ops-row--order {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-left: var(--space-16);
+}
+
+.operations-app .ops-row--muted {
+  background: var(--surface);
+}
+
+.operations-app .ops-row--muted .ops-row__name {
+  color: var(--muted);
+}
+
 /* Hasta 1040 px: una columna; la ficha solo aparece al elegir algo y ocupa la pantalla. */
 @media (max-width: 1040px) {
   .operations-app .ops-layout {

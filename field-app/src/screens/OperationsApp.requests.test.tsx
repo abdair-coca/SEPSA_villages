@@ -182,9 +182,9 @@ describe("administrative request ownership", () => {
     expect(hasMessage(render(), "Este suministro ya tiene una orden activa. Revise su ficha para asignarla.")).toBe(true);
   });
 
-  it("keeps seven supplies/four orders per page and selections across paging", async () => {
+  it("keeps seven supplies/eight orders per page and selections across paging", async () => {
     const { a, b, authority, render, changeSession, findDebtors, findDebtorPage } = setup();
-    const orders = Array.from({ length: 5 }, (_, index) => ({ ...createDemoPackage("2026-09-29").orders[0], orderId: `order-${index}` }));
+    const orders = Array.from({ length: 9 }, (_, index) => ({ ...createDemoPackage("2026-09-29").orders[0], orderId: `order-${index}` }));
     vi.mocked(authority.listOrders).mockResolvedValue(orders);
     a.resolve([]);
     await settle();
@@ -213,10 +213,10 @@ describe("administrative request ownership", () => {
     // Las órdenes viven en su propia pestaña.
     (render().find((node) => node.props.id === "ops-tab-orders")!.props.onClick as Function)();
     const recent = render().find((node) => "totalOrders" in node.props)!;
-    expect(recent.props.orders).toEqual(orders.slice(0, 4));
+    expect(recent.props.orders).toEqual(orders.slice(0, 8));
     expect(recent.props.totalPages).toBe(2);
     (recent.props.onPageChange as Function)(2);
-    expect(render().find((node) => "totalOrders" in node.props)!.props.orders).toEqual(orders.slice(4));
+    expect(render().find((node) => "totalOrders" in node.props)!.props.orders).toEqual(orders.slice(8));
   });
 
   it("opens the reconciliation dialog from the account menu with the current cases", async () => {

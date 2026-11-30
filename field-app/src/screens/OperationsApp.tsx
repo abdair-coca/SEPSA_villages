@@ -21,11 +21,13 @@ import { IconAlertTriangle } from "../components/common/Icons";
 import { AppStateCard } from "../components/common/UiState";
 import type { ReconciliationItem } from "../domain/types";
 import { DebtorSearchPanel, type SearchFilters } from "../components/DebtorSearchPanel";
-import { SelectedSupplyPanel, EmptySupplyPanel, RecentOrdersPreview } from "../components/AdminSupplyPanel";
+import { SelectedSupplyPanel, EmptySupplyPanel } from "../components/AdminSupplyPanel";
+import { AdminOrderList } from "../components/AdminOrderList";
+import { useCompactViewport } from "../components/common/useCompactViewport";
 import { AdminOrderDetail } from "../components/AdminOrderDetail";
 import { OrderCreationModal, OrderAssignmentModal, type OrderCreationDialog } from "../components/AdminOrderModals";
 import { findActiveOrderForSupply } from "../domain/policies";
-import { ADMIN_SUPPLIES_PAGE_SIZE, getAdminOrderPage } from "../utils/pagination";
+import { ADMIN_ORDERS_PAGE_SIZE, ADMIN_SUPPLIES_PAGE_SIZE, getAdminOrderPage } from "../utils/pagination";
 import { adminOrderGroup, getAdminFilterOptions, matchesAdminOrderFilter, matchesFilterValue, getMissingOrderCreationDebtorIds, type AdminOrderFilter } from "../utils/filters";
 
 interface OperationsAppProps {
@@ -74,6 +76,8 @@ export function OperationsApp({ authority, session, onLogout, roleSwitch }: Oper
   const [view, setView] = useState<AdminView>("supplies");
   const [orderFilter, setOrderFilter] = useState<AdminOrderFilter>("all");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  // En móvil la lista de órdenes llega completa y se recorre con scroll; en escritorio se pagina.
+  const compactViewport = useCompactViewport();
   const refreshSequence = useRef(0);
   const supplySequence = useRef(0);
   const mounted = useRef(false);
@@ -438,7 +442,7 @@ export function OperationsApp({ authority, session, onLogout, roleSwitch }: Oper
   const activeOrderForSupply = selectedDebtorRecord ? findActiveOrderForSupply(orders, selectedDebtorRecord.debtorId, selectedDebtorRecord.accountId) : undefined;
   const availableFilterOptions = getAdminFilterOptions(filterRecords, filters.area, filters.locality, filters.route, filters.supplyStatus);
   const filteredOrders = orders.filter((order) => matchesAdminOrderFilter(order, orderFilter));
-  const recentOrdersPage = getAdminOrderPage(filteredOrders, ordersPage);
+  const ordersPageData = getAdminOrderPage(filteredOrders, ordersPage, compactViewport ? Math.max(1, filteredOrders.length) : ADMIN_ORDERS_PAGE_SIZE);
   const unassignedOrders = orders.filter((order) => adminOrderGroup(order) === "unassigned").length;
   const panelOpen = view === "supplies" ? Boolean(selectedDebtorRecord) : Boolean(selectedOrderRecord);
   const suppliesPageData = { items: debtors, page: suppliesPage, totalPages: Math.max(1, Math.ceil(debtorTotal / ADMIN_SUPPLIES_PAGE_SIZE)) };
@@ -500,7 +504,7 @@ export function OperationsApp({ authority, session, onLogout, roleSwitch }: Oper
             ) : (
               <section className="ops-orders" aria-label="Órdenes">
                 <AdminOrderFilters orders={orders} value={orderFilter} onChange={changeOrderFilter} />
-                <RecentOrdersPreview orders={recentOrdersPage.items} totalOrders={filteredOrders.length} selectedOrderId={selectedOrder} page={recentOrdersPage.page} totalPages={recentOrdersPage.totalPages} onSelect={(orderId) => setSelectedOrder(orderId)} onPageChange={setOrdersPage} />
+                <AdminOrderList orders={ordersPageData.items} totalOrders={filteredOrders.length} anyOrders={orders.length > 0} selectedOrderId={selectedOrder} page={ordersPageData.page} totalPages={ordersPageData.totalPages} onSelect={(orderId) => setSelectedOrder(orderId)} onPageChange={setOrdersPage} />
               </section>
             )}
           </div>
