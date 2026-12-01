@@ -203,8 +203,11 @@ export function OrderDetail({
 export function ActionCompletionDialog({ result, onDismiss }: { result: ActionResult; onDismiss: () => void }) {
   const content = completionDialogContent(result);
   const showSuccessIcon = result.outcome !== "review";
+  // La celebración (trazo del check y pulso) acompaña solo un corte guardado o confirmado: nunca un bloqueo, una revisión ni una visita.
+  const celebrates = result.requestedAction === "CUT" && result.recordedAction === "CUT" && (result.outcome === "confirmed" || result.outcome === "saved");
+  const className = [`cut-completion--${result.outcome}`, celebrates ? "cut-completion--celebrate" : ""].filter(Boolean).join(" ");
   return (
-    <AppModal variant="completion" className={`cut-completion--${result.outcome}`} titleId="cut-completion-title" title={content.title} describedBy="cut-completion-message" icon={showSuccessIcon ? <IconCheckCircle /> : <IconAlertTriangle />} hideCloseButton onClose={onDismiss}>
+    <AppModal variant="completion" className={className} titleId="cut-completion-title" title={content.title} describedBy="cut-completion-message" icon={showSuccessIcon ? <IconCheckCircle /> : <IconAlertTriangle />} hideCloseButton onClose={onDismiss}>
       <p id="cut-completion-message">{content.message}</p>
       <button type="button" className="primary-action" onClick={onDismiss}>Listo</button>
     </AppModal>

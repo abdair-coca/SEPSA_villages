@@ -94,6 +94,15 @@ describe("capture wizard QA recovery", () => {
     expect(reconnectionBlocked).toContain("no se registró como una reposición completada");
   });
 
+  it("celebrates only a cut that is saved or confirmed", () => {
+    const render = (result: Parameters<typeof ActionCompletionDialog>[0]["result"]) => renderToStaticMarkup(<ActionCompletionDialog result={result} onDismiss={() => undefined} />);
+    expect(render({ requestedAction: "CUT", recordedAction: "CUT", outcome: "confirmed", localSaved: true, operationId: "cut-celebrate", syncStatus: "synced" })).toContain("cut-completion--celebrate");
+    expect(render({ requestedAction: "CUT", recordedAction: "CUT", outcome: "saved", localSaved: true, operationId: "cut-celebrate-saved", syncStatus: "pending" })).toContain("cut-completion--celebrate");
+    expect(render({ requestedAction: "CUT", recordedAction: "CUT", outcome: "review", localSaved: true, operationId: "cut-review", syncStatus: "failed" })).not.toContain("cut-completion--celebrate");
+    expect(render({ requestedAction: "CUT", recordedAction: "VISIT", outcome: "blocked", localSaved: true, operationId: "visit-celebrate", syncStatus: "pending" })).not.toContain("cut-completion--celebrate");
+    expect(render({ requestedAction: "RECONNECTION", recordedAction: "RECONNECTION", outcome: "confirmed", localSaved: true, operationId: "reconnection-celebrate", syncStatus: "synced" })).not.toContain("cut-completion--celebrate");
+  });
+
   it("delegates completion dialog accessibility and dismissal while retaining Listo", () => {
     const onDismiss = vi.fn();
     const dialog = ActionCompletionDialog({ result: { requestedAction: "CUT", recordedAction: "CUT", outcome: "saved", localSaved: true, operationId: "cut-dialog", syncStatus: "pending" }, onDismiss });
