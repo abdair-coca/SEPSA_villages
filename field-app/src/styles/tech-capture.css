@@ -2,9 +2,9 @@
 
 /* Fase 4: captura por pasos, anclada al viewport visible con teclado. */
 
-.cut-completion-backdrop{ position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: max(var(--space-16), env(safe-area-inset-top)) var(--space-16) max(var(--space-16), env(safe-area-inset-bottom)); background: rgba(32, 39, 35, .48); }
+.cut-completion-backdrop{ position: fixed; z-index: 20; inset: 0; display: grid; place-items: center; padding: max(var(--space-16), env(safe-area-inset-top)) var(--space-16) max(var(--space-16), env(safe-area-inset-bottom)); background: rgba(32, 39, 35, .48); animation: cut-completion-backdrop-in var(--motion-control) var(--ease-field) both; }
 
-.cut-completion{ width: min(100%, 420px); box-sizing: border-box; padding: var(--space-32) var(--space-24) var(--space-24); border: 1px solid var(--line); border-radius: var(--radius-16); color: var(--ink); background: var(--surface); box-shadow: 0 16px 48px rgba(0, 0, 0, .2); text-align: center; }
+.cut-completion{ width: min(100%, 420px); box-sizing: border-box; padding: var(--space-32) var(--space-24) var(--space-24); border: 1px solid var(--line); border-radius: var(--radius-16); color: var(--ink); background: var(--surface); box-shadow: 0 16px 48px rgba(0, 0, 0, .2); text-align: center; animation: cut-completion-card-in var(--motion-enter) var(--ease-field) both; }
 
 .cut-completion__icon{ position: relative; display: grid; width: 72px; height: 72px; place-items: center; margin: 0 auto var(--space-16); border-radius: 50%; color: var(--sepsa-green); background: var(--sepsa-green-soft); }
 
@@ -30,9 +30,41 @@
 
 .cut-completion--review .cut-completion__icon{ color: #b56d12; background: #fff0c9; }
 
-/* Corte guardado o confirmado: color y halo del estado de éxito. */
+/* Corte guardado o confirmado (`cut-completion--celebrate`): el círculo se dibuja, el check se traza, el pulso marca el final y el texto entra. */
 .cut-completion--confirmed{ border-color: var(--sepsa-green); }
 
 .cut-completion--confirmed .cut-completion__icon{ box-shadow: 0 0 0 8px var(--sepsa-green-soft); }
 
 .cut-completion--saved .cut-completion__icon{ box-shadow: 0 0 0 8px var(--sepsa-blue-soft); }
+
+.cut-completion--celebrate .cut-completion__icon{ animation: cut-completion-badge-pop var(--motion-enter) var(--ease-field) var(--motion-stagger) both; }
+
+.cut-completion--celebrate .cut-completion__icon::after{ content: ""; position: absolute; inset: 0; border: 2px solid currentColor; border-radius: var(--radius-full); opacity: 0; pointer-events: none; animation: cut-completion-pulse var(--motion-enter) var(--ease-field) calc(var(--motion-stagger) * 6) both; }
+
+.cut-completion--celebrate .cut-completion__icon .icon circle{ stroke-dasharray: 57; animation: cut-completion-draw-ring var(--motion-enter) var(--ease-field) calc(var(--motion-stagger) * 2) both; }
+
+.cut-completion--celebrate .cut-completion__icon .icon path{ stroke-dasharray: 12; animation: cut-completion-draw-check var(--motion-enter) var(--ease-field) calc(var(--motion-stagger) * 6) both; }
+
+.cut-completion--celebrate h2{ animation: cut-completion-rise var(--motion-enter) var(--ease-field) calc(var(--motion-stagger) * 8) both; }
+
+.cut-completion--celebrate p{ animation: cut-completion-rise var(--motion-enter) var(--ease-field) calc(var(--motion-stagger) * 9) both; }
+
+@keyframes cut-completion-backdrop-in { from { opacity: 0; } }
+
+@keyframes cut-completion-card-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+
+@keyframes cut-completion-badge-pop { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.08); } 100% { opacity: 1; transform: scale(1); } }
+
+@keyframes cut-completion-pulse { 0% { opacity: 0; transform: scale(1); } 20% { opacity: .55; } 100% { opacity: 0; transform: scale(1.55); } }
+
+@keyframes cut-completion-draw-ring { from { stroke-dashoffset: 57; } to { stroke-dashoffset: 0; } }
+
+@keyframes cut-completion-draw-check { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
+
+@keyframes cut-completion-rise { from { opacity: 0; transform: translateY(8px); } }
+
+@media (prefers-reduced-motion: reduce){
+  .cut-completion-backdrop, .cut-completion, .cut-completion--celebrate .cut-completion__icon, .cut-completion--celebrate .cut-completion__icon::after, .cut-completion--celebrate .cut-completion__icon .icon circle, .cut-completion--celebrate .cut-completion__icon .icon path, .cut-completion--celebrate h2, .cut-completion--celebrate p { animation: none; }
+  .cut-completion--celebrate .cut-completion__icon .icon circle, .cut-completion--celebrate .cut-completion__icon .icon path { stroke-dasharray: none; }
+}
+
